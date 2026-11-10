@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (corps)               : tp7-graph.adb
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 11.0b
--- DATE DE LA DERNIERE MISE A JOUR  : 05 mars 2026
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,11 +11,11 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.6a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
 with Ada.Numerics.Elementary_Functions;
@@ -349,7 +349,7 @@ package body TP7.Graph is
 
       type StructDescFont is record
          Description    : access String;
-         Name           : String (1 .. 4);
+         Name           : String;
          MajorVersion   : Byte;
          MinorVersion   : Byte;
          AscenderLine   : Shortint;
@@ -402,7 +402,7 @@ package body TP7.Graph is
          when grInvalidVersion =>
             return To_TPString ("Invalid version");
          when others =>
-            return To_TPString ("Graphics error (") & ErrorCode'Img & ')';
+            return To_TPString ("Graphics error (") & Image (ErrorCode) & ')';
       end case;
    end GraphErrorMsg;
 
@@ -1225,7 +1225,7 @@ package body TP7.Graph is
          --           Gdk.Threads.Enter;
          IntColorPalette.Colors (Word (ColorNum)) :=
            Gnoga.Types.To_RGBA
-             ("rgb(" & RedValue'Img & ',' & GreenValue'Img & ',' & BlueValue'Img & ')');
+             ("rgb(" & Image (RedValue) & ',' & Image (GreenValue) & ',' & Image (BlueValue) & ')');
          -- TBF activation
          --           Gdk.Threads.Leave;
       end if;

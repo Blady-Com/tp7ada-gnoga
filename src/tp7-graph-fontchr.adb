@@ -11,11 +11,11 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            :
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 2012
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
 separate (tp7.Graph)

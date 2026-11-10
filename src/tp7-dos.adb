@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (corps)               : tp7-dos.adb
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 2.2a
--- DATE DE LA DERNIERE MISE A JOUR  : 12 mars 2012
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,11 +11,11 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            :
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
--- COPYRIGHT                        : (c) Pascal Pignard 2002-2012
+-- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
 with Ada.Calendar;
@@ -151,11 +151,11 @@ package body TP7.Dos is
    procedure GetFAttr (F : File; Attr : out Word1) is
    begin
       Attr := 0;
-      if GNAT.OS_Lib.Is_Directory (F.Name.all) then
+      if GNAT.OS_Lib.Is_Directory (To_UTF_8 (F.Name)) then
          Attr := Attr or Directory;
       end if;
-      if GNAT.OS_Lib.Is_Readable_File (F.Name.all)
-        and then not GNAT.OS_Lib.Is_Writable_File (F.Name.all)
+      if GNAT.OS_Lib.Is_Readable_File (To_UTF_8 (F.Name))
+        and then not GNAT.OS_Lib.Is_Writable_File (To_UTF_8 (F.Name))
       then
          Attr := Attr or ReadOnly;
       end if;
@@ -194,14 +194,14 @@ package body TP7.Dos is
    begin
       if F.Fill.Length > 0 then
          declare
-            Item : constant String := Ada.Strings.Unbounded.To_String (F.Fill.Element (1));
+            Item : constant String := F.Fill.Element (1);
             Y, Mo, D, H, Mi, S : Standard.Integer;
          begin
             F.Attr := 0; -- Not set at the moment without openning the file
-            GNAT.OS_Lib.GM_Split (GNAT.OS_Lib.File_Time_Stamp (Item), Y, Mo, D, H, Mi, S);
+            GNAT.OS_Lib.GM_Split (GNAT.OS_Lib.File_Time_Stamp (To_UTF_8 (Item)), Y, Mo, D, H, Mi, S);
             PackTime ((Y, Mo, D, H, Mi, S), F.Time);
             F.Size := 0; -- Not set at the moment without openning the file
-            Assign_String (F.Name, GNAT.Directory_Operations.Base_Name (Item));
+            Assign_String (F.Name, From_UTF_8 (GNAT.Directory_Operations.Base_Name (To_UTF_8 (Item))));
             F.Fill.Delete_First;
             DosError := deOk;
          end;
@@ -212,14 +212,14 @@ package body TP7.Dos is
 
    procedure FindFirst (Path : PathStr; Attr : Word1; F : out SearchRec) is
       pragma Unreferenced (Attr); -- Not used at the moment
-      procedure Action (Item : String; Index : Positive; Quit : in out Boolean) is
+      procedure Action (Item : Standard.String; Index : Positive; Quit : in out Boolean) is
          pragma Unreferenced (Quit, Index);
       begin
-         F.Fill.Append (Ada.Strings.Unbounded.To_Unbounded_String (Item));
+         F.Fill.Append (From_UTF_8 (Item));
       end Action;
       procedure Find is new GNAT.Directory_Operations.Iteration.Wildcard_Iterator (Action);
    begin
-      Find (To_String (Path));
+      Find (To_UTF_8 (Path));
       FillSearchRec (F);
    end FindFirst;
 
@@ -298,9 +298,9 @@ package body TP7.Dos is
 
    procedure Exec (Path : PathStr; ComLine : ComStr) is
       Args : GNAT.OS_Lib.String_List_Access :=
-        GNAT.OS_Lib.Argument_String_To_List (To_String (ComLine));
+        GNAT.OS_Lib.Argument_String_To_List (To_UTF_8 (ComLine));
    begin
-      DosError := GNAT.OS_Lib.Spawn (To_String (Path), Args.all);
+      DosError := GNAT.OS_Lib.Spawn (To_UTF_8 (Path), Args.all);
       GNAT.OS_Lib.Free (Args);
    end Exec;
 
@@ -314,27 +314,26 @@ package body TP7.Dos is
 
    function FSearch (Path : PathStr; DirList : String) return PathStr is
       NameAccess : GNAT.OS_Lib.String_Access :=
-        GNAT.OS_Lib.Locate_Regular_File (To_String (Path), To_String (DirList));
+        GNAT.OS_Lib.Locate_Regular_File (To_UTF_8 (Path), To_UTF_8 (DirList));
       use type GNAT.OS_Lib.String_Access;
    begin
       if NameAccess /= null then
          declare
             Name : constant PathStr :=
               To_TPString
-                (PathStr'Length - 1,
-                 GNAT.OS_Lib.Locate_Regular_File (To_String (Path), To_String (DirList)).all);
+                (From_UTF_8 (GNAT.OS_Lib.Locate_Regular_File (To_UTF_8 (Path), To_UTF_8 (DirList)).all));
          begin
             GNAT.OS_Lib.Free (NameAccess);
             return Name;
          end;
       else
-         return To_TPString (PathStr'Length - 1, "");
+         return To_TPString ("");
       end if;
    end FSearch;
 
    function FExpand (Path : PathStr) return PathStr is
    begin
-      return To_TPString (PathStr'Length - 1, GNAT.OS_Lib.Normalize_Pathname (To_String (Path)));
+      return To_TPString (From_UTF_8 (GNAT.OS_Lib.Normalize_Pathname (To_UTF_8 (Path))));
    end FExpand;
 
    procedure FSplit (Path : PathStr; Dir : out DirStr; Name : out NameStr; Ext : out ExtStr) is
@@ -344,7 +343,7 @@ package body TP7.Dos is
          Ind2 := Ind2 - 1;
       end loop;
       if Ind2 > 0 and then Path (Ind2) = '.' then
-         Assign_String (Ext, Path (Ind2 .. Ind1));
+         Assign_String (Ext, Path.Slice (Ind2, Ind1));
          Ind1 := Ind2 - 1;
       else
          Assign_String (Ext, Null_TPString);
@@ -355,15 +354,14 @@ package body TP7.Dos is
          end loop;
       end if;
       if Ind2 /= Ind1 then
-         Assign_String (Name, Path (Ind2 + 1 .. Ind1));
+         Assign_String (Name, Path.Slice (Ind2 + 1, Ind1));
       else
          Assign_String (Name, Null_TPString);
       end if;
-      Assign_String (Dir, Path (1 .. Ind2));
+      Assign_String (Dir, Path.Slice (1, Ind2));
    end FSplit;
 
-   package Environment_Vector is new Ada.Containers.Vectors
-     (Positive, Ada.Strings.Unbounded.Unbounded_String, Ada.Strings.Unbounded."=");
+   package Environment_Vector is new Ada.Containers.Vectors (Positive, String);
 
    Environment_Pairs : Environment_Vector.Vector;
 
@@ -374,18 +372,17 @@ package body TP7.Dos is
 
    function EnvStr (Index : Integer) return String is
    begin
-      return Ada.Strings.Unbounded.To_String (Environment_Pairs.Element (Index));
+      return Environment_Pairs.Element (Index);
    end EnvStr;
 
    function GetEnv (EnvVar : String) return String is
    begin
-      return To_TPString (Ada.Environment_Variables.Value (To_String (EnvVar)));
+      return To_TPString (From_UTF_8 (Ada.Environment_Variables.Value (To_UTF_8 (EnvVar))));
    end GetEnv;
 
-   procedure Add (Name, Value : String) is
-      use Environment_Vector, Ada.Strings.Unbounded;
+   procedure Add (Name, Value : Standard.String) is
    begin
-      Environment_Pairs.Append (To_Unbounded_String (Name & '=' & Value));
+      Environment_Pairs.Append (From_UTF_8 (Name & '=' & Value));
    end Add;
 
 begin

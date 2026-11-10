@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (spécification)       : tp7.ads
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 11.0a
--- DATE DE LA DERNIERE MISE A JOUR  : 05 mars 2026
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,18 +11,19 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.6a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
 with System;
+with UXStrings;
+with UXStrings.Conversions;
 private with System.Address_Image;
-private with Ada.Characters.Latin_1;
-private with Ada.Text_IO;
-private with Ada.Finalization;
+private with Ada.Characters.Wide_Wide_Latin_1;
+private with UXStrings.Text_IO;
 private with GNAT.OS_Lib;
 private with Gnoga.Gui.View;
 private with Gnoga.Gui.Base;
@@ -31,6 +32,8 @@ private with Gnoga.Application.Singleton;
 
 package TP7 is
    pragma Elaborate_Body;
+
+   use UXStrings;
 
    -- Tips : subtypes of Ada Integer to avoid annoying conversion
    subtype Byte is Standard.Integer range 0 .. 2**8 - 1;
@@ -93,6 +96,9 @@ package TP7 is
    type Comp1 is range -2**63 .. 2**63 - 1;
    for Comp1'Size use 8 * 8;
 
+   subtype Char is Unicode_Character;
+   subtype String is UXString;
+
    -- Tips : Pointer type size maybe 32 or 64 bits, take care in record components
    subtype Pointer is System.Address;
    nil : Pointer renames System.Null_Address;
@@ -101,9 +107,15 @@ package TP7 is
    type File is limited private;
    type Text is limited private;
 
-   subtype Char is Character;
+   --  Convenient string conversions of usual types
+   function Value is new UXStrings.Conversions.Scalar_Value (Boolean);
+   function Value is new UXStrings.Conversions.Integer_Value (Integer);
+   function Value is new UXStrings.Conversions.Floating_Point_Value (Real);
+   function Image is new UXStrings.Conversions.Scalar_Image (Boolean);
+   function Image is new UXStrings.Conversions.Integer_Image (Integer);
+   function Image is new UXStrings.Conversions.Floating_Point_Image (Real);
 
-   -- Tips : TPString type emulate zero terminated Latin 1 string
+   -- Tips : TPString type emulate zero terminated string
    -- Subtype declaration just to distingushed both types
    -- but user can use only String name as internal proc checks for zero
    -- Declare String(1..16) for corresponding String[15] (same user size 15)
@@ -143,20 +155,21 @@ private
    procedure Main_Loop renames Gnoga.Application.Singleton.Message_Loop;
 
    -- Private constants, types and subprograms
-   function Pointer_Image (A : Pointer) return String renames System.Address_Image;
-   type File is new Ada.Finalization.Limited_Controlled with record
+   function Pointer_Image (A : Pointer) return String is (From_Latin_1 (System.Address_Image (A)));
+
+   type File is record
       File : GNAT.OS_Lib.File_Descriptor := 0;
-      Name : GNAT.OS_Lib.String_Access;
+      Name : String;
    end record;
-   procedure Finalize (F : in out File);
+
    type File_Kind is (File_System, Stdinout, Win_CRT);
-   type Text is new Ada.Finalization.Limited_Controlled with record
+   type Text is record
       Device : File_Kind;
-      File   : Ada.Text_IO.File_Type;
-      Name   : GNAT.OS_Lib.String_Access;
+      File   : UXStrings.Text_IO.File_Type;
+      Name   : String;
    end record;
-   procedure Finalize (F : in out Text);
-   Null_TPString : constant String := (1 => Ada.Characters.Latin_1.NUL);
+
+   Null_TPString : constant String := From_Unicode (Ada.Characters.Wide_Wide_Latin_1.NUL);
 
    -- Internal view for adding widgets in control view
    function Get_Ctrl_Panel return Gnoga.Gui.View.Pointer_To_View_Base_Class;

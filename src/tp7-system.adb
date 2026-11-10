@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (corps)               : tp7-system.adb
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 2.3c
--- DATE DE LA DERNIERE MISE A JOUR  : 29 octobre 2012
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,22 +11,22 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.1a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
--- COPYRIGHT                        : (c) Pascal Pignard 2002-2015
+-- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
-with Ada.Characters.Handling;
+with Ada.Wide_Wide_Characters.Handling;
 with Ada.Exceptions;
 with Ada.Directories;
 with Ada.Command_Line;
 with Ada.Numerics.Discrete_Random;
 with Ada.Numerics.Float_Random;
-with Ada.Strings.Fixed;
-with Ada.Integer_Text_IO;
-with Ada.Long_Long_Float_Text_IO;
+with Ada.Strings;
+with UXStrings.Formatting;
+with Strings_Edit.Float_Edit;
 
 package body TP7.System is
 
@@ -38,7 +38,7 @@ package body TP7.System is
    procedure FSError (Num : Word; S : String) is
    begin
       if Debug or else IntCheck then
-         Put_Line ("File error: " & Num'Img & ", " & S);
+         Put_Line ("File error: " & Image (Num) & ", " & S);
          if IntCheck then
             Halt;
          end if;
@@ -61,7 +61,7 @@ package body TP7.System is
          F.Device := Stdinout;
       else
          F.Device := File_System;
-         F.Name   := new String'(To_String (Name));
+         F.Name   := Name;
       end if;
    end Assign;
 
@@ -73,10 +73,10 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            if Ada.Text_IO.Is_Open (F.File) then
-               Ada.Text_IO.Reset (F.File, Ada.Text_IO.In_File);
+            if UXStrings.Text_IO.Is_Open (F.File) then
+               UXStrings.Text_IO.Reset (F.File, UXStrings.Text_IO.In_File);
             else
-               Ada.Text_IO.Open (F.File, Ada.Text_IO.In_File, F.Name.all);
+               UXStrings.Text_IO.Open (F.File, UXStrings.Text_IO.In_File, F.Name);
             end if;
          when Stdinout =>
             null;
@@ -93,10 +93,10 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            if Ada.Text_IO.Is_Open (F.File) then
-               Ada.Text_IO.Reset (F.File, Ada.Text_IO.Out_File);
+            if UXStrings.Text_IO.Is_Open (F.File) then
+               UXStrings.Text_IO.Reset (F.File, UXStrings.Text_IO.Out_File);
             else
-               Ada.Text_IO.Create (F.File, Ada.Text_IO.Out_File, F.Name.all);
+               UXStrings.Text_IO.Create (F.File, UXStrings.Text_IO.Out_File, F.Name);
             end if;
          when Stdinout =>
             null;
@@ -113,10 +113,10 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            if Ada.Text_IO.Is_Open (F.File) then
-               Ada.Text_IO.Reset (F.File, Ada.Text_IO.Append_File);
+            if UXStrings.Text_IO.Is_Open (F.File) then
+               UXStrings.Text_IO.Reset (F.File, UXStrings.Text_IO.Append_File);
             else
-               Ada.Text_IO.Open (F.File, Ada.Text_IO.Append_File, F.Name.all);
+               UXStrings.Text_IO.Open (F.File, UXStrings.Text_IO.Append_File, F.Name);
             end if;
          when Stdinout =>
             null;
@@ -133,7 +133,7 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Close (F.File);
+            UXStrings.Text_IO.Close (F.File);
          when Stdinout =>
             null;
          when Win_CRT =>
@@ -149,7 +149,7 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            return Ada.Text_IO.End_Of_File (F.File);
+            return UXStrings.Text_IO.End_Of_File (F.File);
          when Stdinout =>
             return False;
          when Win_CRT =>
@@ -161,7 +161,7 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            return Ada.Text_IO.End_Of_File;
+            return UXStrings.Text_IO.End_Of_File;
          when Stdinout =>
             return False;
          when Win_CRT =>
@@ -177,7 +177,7 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            return Ada.Text_IO.End_Of_Line (F.File);
+            return UXStrings.Text_IO.End_Of_Line (F.File);
          when Stdinout =>
             return False;
          when Win_CRT =>
@@ -193,7 +193,7 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            return Ada.Text_IO.End_Of_Line;
+            return UXStrings.Text_IO.End_Of_Line;
          when Stdinout =>
             return False;
          when Win_CRT =>
@@ -206,18 +206,18 @@ package body TP7.System is
    -------------
 
    function SeekEof (F : Text) return Boolean is
-      C   : Char    := ' ';
+      C   : Unicode_Character    := ' ';
       EOL : Boolean := False;
    begin
       case F.Device is
          when File_System =>
-            while not EOL and then (C = ' ' or else C = Ada.Characters.Latin_1.HT) loop
-               Ada.Text_IO.Look_Ahead (F.File, C, EOL);
-               if not EOL and then (C = ' ' or else C = Ada.Characters.Latin_1.HT) then
-                  Ada.Text_IO.Get (F.File, C);
+            while not EOL and then (C = ' ' or else C = Ada.Characters.Wide_Wide_Latin_1.HT) loop
+               UXStrings.Text_IO.Look_Ahead (F.File, C, EOL);
+               if not EOL and then (C = ' ' or else C = Ada.Characters.Wide_Wide_Latin_1.HT) then
+                  UXStrings.Text_IO.Get (F.File, C);
                end if;
             end loop;
-            return Ada.Text_IO.End_Of_File (F.File);
+            return UXStrings.Text_IO.End_Of_File (F.File);
          when Stdinout =>
             return False;
          when Win_CRT =>
@@ -230,15 +230,15 @@ package body TP7.System is
    --------------
 
    function SeekEoln (F : Text) return Boolean is
-      C   : Char    := ' ';
+      C   : Unicode_Character    := ' ';
       EOL : Boolean := False;
    begin
       case F.Device is
          when File_System =>
-            while not EOL and then (C = ' ' or else C = Ada.Characters.Latin_1.HT) loop
-               Ada.Text_IO.Look_Ahead (F.File, C, EOL);
-               if not EOL and then (C = ' ' or else C = Ada.Characters.Latin_1.HT) then
-                  Ada.Text_IO.Get (F.File, C);
+            while not EOL and then (C = ' ' or else C = Ada.Characters.Wide_Wide_Latin_1.HT) loop
+               UXStrings.Text_IO.Look_Ahead (F.File, C, EOL);
+               if not EOL and then (C = ' ' or else C = Ada.Characters.Wide_Wide_Latin_1.HT) then
+                  UXStrings.Text_IO.Get (F.File, C);
                end if;
             end loop;
             return EOL;
@@ -255,7 +255,7 @@ package body TP7.System is
 
    procedure Assign (F : out File; Name : String) is
    begin
-      F.Name := new String'(To_String (Name));
+      F.Name := Name;
    end Assign;
 
    -----------
@@ -265,7 +265,7 @@ package body TP7.System is
    procedure Reset (F : in out File; TailleRec : Word := 0) is
       pragma Unreferenced (TailleRec);
    begin
-      F.File := GNAT.OS_Lib.Open_Read (F.Name.all, GNAT.OS_Lib.Binary);
+      F.File := GNAT.OS_Lib.Open_Read (To_UTF_8 (F.Name), GNAT.OS_Lib.Binary);
    end Reset;
 
    -------------
@@ -275,7 +275,7 @@ package body TP7.System is
    procedure Rewrite (F : in out File; TailleRec : Word := 0) is
       pragma Unreferenced (TailleRec);
    begin
-      F.File := GNAT.OS_Lib.Create_File (F.Name.all, GNAT.OS_Lib.Binary);
+      F.File := GNAT.OS_Lib.Create_File (To_UTF_8 (F.Name), GNAT.OS_Lib.Binary);
    end Rewrite;
 
    -----------
@@ -368,9 +368,9 @@ package body TP7.System is
    procedure Erase (F : in out File) is
       Success : Boolean;
    begin
-      GNAT.OS_Lib.Delete_File (To_String (F.Name.all), Success);
+      GNAT.OS_Lib.Delete_File (To_UTF_8 (To_String (F.Name)), Success);
       if not Success then
-         FSError (FNOErr, To_String (F.Name.all));
+         FSError (FNOErr, To_String (F.Name));
       end if;
    end Erase;
 
@@ -381,9 +381,9 @@ package body TP7.System is
    procedure Rename (F : in out File; NewName : String) is
       Success : Boolean;
    begin
-      GNAT.OS_Lib.Rename_File (To_String (F.Name.all), To_String (NewName), Success);
+      GNAT.OS_Lib.Rename_File (To_UTF_8 (To_String (F.Name)), To_UTF_8 (To_String (NewName)), Success);
       if not Success then
-         FSError (FNOErr, To_String (F.Name.all + ", " + NewName));
+         FSError (FNOErr, To_String (F.Name + ", " + NewName));
       end if;
    end Rename;
 
@@ -428,9 +428,9 @@ package body TP7.System is
    begin
       case Output.Device is
          when File_System =>
-            Ada.Text_IO.Put (Output.File, To_String (S));
+            UXStrings.Text_IO.Put (Output.File, To_String (S));
          when Stdinout =>
-            Ada.Text_IO.Put (Ada.Text_IO.Standard_Output, To_String (S));
+            UXStrings.Text_IO.Put (UXStrings.Text_IO.Standard_Output, To_String (S));
          when Win_CRT =>
             TP7.Put (S);
       end case;
@@ -444,9 +444,9 @@ package body TP7.System is
    begin
       case Output.Device is
          when File_System =>
-            Ada.Text_IO.Put_Line (Output.File, To_String (S));
+            UXStrings.Text_IO.Put_Line (Output.File, To_String (S));
          when Stdinout =>
-            Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Output, To_String (S));
+            UXStrings.Text_IO.Put_Line (UXStrings.Text_IO.Standard_Output, To_String (S));
          when Win_CRT =>
             TP7.Put_Line (S);
       end case;
@@ -460,9 +460,9 @@ package body TP7.System is
    begin
       case Output.Device is
          when File_System =>
-            Ada.Text_IO.New_Line (Output.File);
+            UXStrings.Text_IO.New_Line (Output.File);
          when Stdinout =>
-            Ada.Text_IO.New_Line (Ada.Text_IO.Standard_Output);
+            UXStrings.Text_IO.New_Line (UXStrings.Text_IO.Standard_Output);
          when Win_CRT =>
             TP7.New_Line;
       end case;
@@ -476,9 +476,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Put (F.File, To_String (S));
+            UXStrings.Text_IO.Put (F.File, To_String (S));
          when Stdinout =>
-            Ada.Text_IO.Put (Ada.Text_IO.Standard_Output, To_String (S));
+            UXStrings.Text_IO.Put (UXStrings.Text_IO.Standard_Output, To_String (S));
          when Win_CRT =>
             TP7.Put (S);
       end case;
@@ -489,15 +489,15 @@ package body TP7.System is
    -----------
 
    procedure Write (I : Integer; MinWidth : Integer := 0) is
-      S : String (1 .. Standard.Integer'Max (MinWidth, Integer'Width));
+      function Format is new UXStrings.Formatting.Integer_Format (Integer);
+      S : constant String := Format (I, Field => MinWidth);
    begin
       case Output.Device is
          when File_System =>
-            Ada.Integer_Text_IO.Put (Output.File, I, MinWidth);
+            UXStrings.Text_IO.Put (Output.File, S);
          when Stdinout =>
-            Ada.Integer_Text_IO.Put (Ada.Text_IO.Standard_Output, I, MinWidth);
+            UXStrings.Text_IO.Put (UXStrings.Text_IO.Standard_Output, S);
          when Win_CRT =>
-            Ada.Integer_Text_IO.Put (S, I);
             TP7.Put (S);
       end case;
    end Write;
@@ -507,16 +507,28 @@ package body TP7.System is
    -----------
 
    procedure Write (R : Real; MinWidth : Integer := 0; DecPlaces : Integer := 0) is
-      S : String (1 .. Standard.Integer'Max (MinWidth, Real'Width));
+      function Float_Format
+        (Item    :    Real; Base : in Formatting.Number_Base := 10; Put_Plus : in Boolean := False; RelSmall    : in Positive   := Strings_Edit.MaxSmall;
+                AbsSmall    : in Integer    := -Strings_Edit.MaxSmall; Field : in Natural := 0;
+         Justify : in Formatting.Alignment := Ada.Strings.Left; Fill : in Character := ' ') return UXString
+      is
+         package Strings_Edit_T is new Strings_Edit.Float_Edit (Real);
+         Text    : Standard.String (1 .. 80);
+         Pointer : Integer := Text'First;
+      begin
+         Strings_Edit_T.Put (Text, Pointer, Item, Base, Put_Plus, RelSmall, AbsSmall,  Field, Justify, Fill);
+         return From_ASCII (Text (Text'First .. Pointer - 1));
+      end Float_Format;
+
+      S : constant String := Float_Format (R, Field => MinWidth, AbsSmall => -DecPlaces);
    begin
       case Output.Device is
          when File_System =>
-            Ada.Long_Long_Float_Text_IO.Put (Output.File, R, MinWidth, DecPlaces, 0);
+            UXStrings.Text_IO.Put (Output.File, S);
          when Stdinout =>
-            Ada.Long_Long_Float_Text_IO.Put
-              (Ada.Text_IO.Standard_Output, R, MinWidth, DecPlaces, 0);
+            UXStrings.Text_IO.Put
+              (UXStrings.Text_IO.Standard_Output, S);
          when Win_CRT =>
-            Ada.Long_Long_Float_Text_IO.Put (S, R, DecPlaces, 0);
             TP7.Put (S);
       end case;
    end Write;
@@ -529,9 +541,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Put_Line (F.File, To_String (S));
+            UXStrings.Text_IO.Put_Line (F.File, To_String (S));
          when Stdinout =>
-            Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Output, To_String (S));
+            UXStrings.Text_IO.Put_Line (UXStrings.Text_IO.Standard_Output, To_String (S));
          when Win_CRT =>
             TP7.Put_Line (S);
       end case;
@@ -545,9 +557,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.New_Line (F.File);
+            UXStrings.Text_IO.New_Line (F.File);
          when Stdinout =>
-            Ada.Text_IO.New_Line (Ada.Text_IO.Standard_Output);
+            UXStrings.Text_IO.New_Line (UXStrings.Text_IO.Standard_Output);
          when Win_CRT =>
             TP7.New_Line;
       end case;
@@ -652,9 +664,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Flush (F.File);
+            UXStrings.Text_IO.Flush (F.File);
          when Stdinout =>
-            Ada.Text_IO.Flush (Ada.Text_IO.Standard_Input);
+            UXStrings.Text_IO.Flush (UXStrings.Text_IO.Standard_Input);
          when Win_CRT =>
             null;
       end case;
@@ -668,9 +680,9 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Text_IO.Skip_Line (Input.File);
+            UXStrings.Text_IO.Skip_Line (Input.File);
          when Stdinout =>
-            Ada.Text_IO.Skip_Line (Ada.Text_IO.Standard_Input);
+            UXStrings.Text_IO.Skip_Line (UXStrings.Text_IO.Standard_Input);
          when Win_CRT =>
             TP7.Get_Line;
       end case;
@@ -684,9 +696,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Skip_Line (F.File);
+            UXStrings.Text_IO.Skip_Line (F.File);
          when Stdinout =>
-            Ada.Text_IO.Skip_Line (Ada.Text_IO.Standard_Input);
+            UXStrings.Text_IO.Skip_Line (UXStrings.Text_IO.Standard_Input);
          when Win_CRT =>
             TP7.Get_Line;
       end case;
@@ -700,9 +712,9 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Assign_String (S, Ada.Text_IO.Get_Line (Input.File));
+            Assign_String (S, UXStrings.Text_IO.Get_Line (Input.File));
          when Stdinout =>
-            Assign_String (S, Ada.Text_IO.Get_Line (Ada.Text_IO.Standard_Input));
+            Assign_String (S, UXStrings.Text_IO.Get_Line (UXStrings.Text_IO.Standard_Input));
          when Win_CRT =>
             Assign_String (S, TP7.Get_Line);
       end case;
@@ -716,9 +728,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Assign_String (S, Ada.Text_IO.Get_Line (F.File));
+            Assign_String (S, UXStrings.Text_IO.Get_Line (F.File));
          when Stdinout =>
-            Assign_String (S, Ada.Text_IO.Get_Line (Ada.Text_IO.Standard_Input));
+            Assign_String (S, UXStrings.Text_IO.Get_Line (UXStrings.Text_IO.Standard_Input));
          when Win_CRT =>
             Assign_String (S, TP7.Get_Line);
       end case;
@@ -732,16 +744,16 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Text_IO.Get (Input.File, C);
-            Ada.Text_IO.Skip_Line (Input.File);
+            UXStrings.Text_IO.Get (Input.File, C);
+            UXStrings.Text_IO.Skip_Line (Input.File);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, C);
-            Ada.Text_IO.Skip_Line (Input.File);
+            UXStrings.Text_IO.Get (UXStrings.Text_IO.Standard_Input, C);
+            UXStrings.Text_IO.Skip_Line (Input.File);
          when Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               C := S (S'First);
+               C := S (S.First);
             end;
       end case;
    end Readln;
@@ -754,16 +766,16 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Get (F.File, C);
-            Ada.Text_IO.Skip_Line (F.File);
+            UXStrings.Text_IO.Get (F.File, C);
+            UXStrings.Text_IO.Skip_Line (F.File);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, C);
-            Ada.Text_IO.Skip_Line (Input.File);
+            UXStrings.Text_IO.Get (UXStrings.Text_IO.Standard_Input, C);
+            UXStrings.Text_IO.Skip_Line (Input.File);
          when Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               C := S (S'First);
+               C := S (S.First);
             end;
       end case;
    end Readln;
@@ -776,14 +788,16 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Integer_Text_IO.Get (Input.File, I);
-         when Stdinout =>
-            Ada.Integer_Text_IO.Get (I);
-         when Win_CRT =>
+            declare
+               S : constant String := UXStrings.Text_IO.Get_Line (Input.File);
+            begin
+               I := Value (To_String (S));
+            end;
+         when Stdinout | Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               I := Integer'Value (To_String (S));
+               I := Value (To_String (S));
             end;
       end case;
    end Readln;
@@ -796,14 +810,16 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Long_Long_Float_Text_IO.Get (Input.File, R);
-         when Stdinout =>
-            Ada.Long_Long_Float_Text_IO.Get (R);
-         when Win_CRT =>
+            declare
+               S : constant String := UXStrings.Text_IO.Get_Line (Input.File);
+            begin
+               R := Value (To_String (S));
+            end;
+         when Stdinout | Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               R := Real'Value (To_String (S));
+               R := Value (To_String (S));
             end;
       end case;
    end Readln;
@@ -816,14 +832,14 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Text_IO.Get (Input.File, C);
+            UXStrings.Text_IO.Get (Input.File, C);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, C);
+            UXStrings.Text_IO.Get (UXStrings.Text_IO.Standard_Input, C);
          when Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               C := S (S'First);
+               C := S (S.First);
             end;
       end case;
    end Read;
@@ -836,9 +852,9 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Get (F.File, S);
+            UXStrings.Text_IO.Get_Line (F.File, S);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, S);
+            UXStrings.Text_IO.Get_Line (UXStrings.Text_IO.Standard_Input, S);
          when Win_CRT =>
             Assign_String (S, TP7.Get_Line);
       end case;
@@ -852,9 +868,9 @@ package body TP7.System is
    begin
       case Input.Device is
          when File_System =>
-            Ada.Text_IO.Get (Input.File, S);
+            UXStrings.Text_IO.Get_Line (Input.File, S);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, S);
+            UXStrings.Text_IO.Get_Line (UXStrings.Text_IO.Standard_Input, S);
          when Win_CRT =>
             Assign_String (S, TP7.Get_Line);
       end case;
@@ -868,14 +884,14 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Text_IO.Get (F.File, C);
+            UXStrings.Text_IO.Get (F.File, C);
          when Stdinout =>
-            Ada.Text_IO.Get (Ada.Text_IO.Standard_Input, C);
+            UXStrings.Text_IO.Get (UXStrings.Text_IO.Standard_Input, C);
          when Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               C := S (S'First);
+               C := S (S.First);
             end;
       end case;
    end Read;
@@ -888,14 +904,16 @@ package body TP7.System is
    begin
       case F.Device is
          when File_System =>
-            Ada.Integer_Text_IO.Get (F.File, I);
-         when Stdinout =>
-            Ada.Integer_Text_IO.Get (I);
-         when Win_CRT =>
+            declare
+               S : constant String := UXStrings.Text_IO.Get_Line (Input.File);
+            begin
+               I := Value (To_String (S));
+            end;
+         when Stdinout | Win_CRT =>
             declare
                S : constant String := TP7.Get_Line;
             begin
-               I := Integer'Value (To_String (S));
+               I := Value (To_String (S));
             end;
       end case;
    end Read;
@@ -917,15 +935,15 @@ package body TP7.System is
    ----------
 
    function Copy (S : String; Pos, Len : Integer) return String is
-      Index : constant Natural := Ada.Strings.Fixed.Index (S, Null_TPString);
+      Ind : constant Natural := Index (S, Null_TPString);
    begin
-      if Index = 0 then
-         return S (Pos .. Pos + Len - 1) & Ada.Characters.Latin_1.NUL;
+      if Ind = 0 then
+         return S.Slice (Pos, Pos + Len - 1) & Ada.Characters.Wide_Wide_Latin_1.NUL;
       else
-         if Pos + Len > Index then
-            return S (Pos .. Index) & Ada.Characters.Latin_1.NUL;
+         if Pos + Len > Ind then
+            return S.Slice (Pos, Ind) & Ada.Characters.Wide_Wide_Latin_1.NUL;
          else
-            return S (Pos .. Pos + Len - 1) & Ada.Characters.Latin_1.NUL;
+            return S.Slice (Pos, Pos + Len - 1) & Ada.Characters.Wide_Wide_Latin_1.NUL;
          end if;
       end if;
    end Copy;
@@ -944,16 +962,16 @@ package body TP7.System is
    ------------
 
    procedure Delete (S : in out String; Pos, Len : Integer) is
-      Index : constant Natural := Ada.Strings.Fixed.Index (S, Null_TPString);
+      Ind : constant Natural := Index (S, Null_TPString);
    begin
-      if Index = 0 then
-         Ada.Strings.Fixed.Delete (S, Pos, Pos + Len - 1);
-         S (S'Last - Len + 1) := Ada.Characters.Latin_1.NUL;
+      if Ind = 0 then
+         Delete (S, Pos, Pos + Len - 1);
+         S.Replace_Unicode (S.Last - Len + 1, Ada.Characters.Wide_Wide_Latin_1.NUL);
       else
-         if Pos + Len - 1 < Index then
-            Ada.Strings.Fixed.Delete (S, Pos, Pos + Len - 1);
+         if Pos + Len - 1 < Ind then
+            Delete (S, Pos, Pos + Len - 1);
          else
-            Ada.Strings.Fixed.Delete (S, Pos, Index);
+            Delete (S, Pos, Ind);
          end if;
       end if;
    end Delete;
@@ -963,12 +981,12 @@ package body TP7.System is
    ------------
 
    procedure Insert (Src : String; Dest : in out String; Pos : Integer) is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Src, Null_TPString);
+      Ind : constant Natural := Index (Src, Null_TPString);
    begin
-      if Index = 0 then
-         Assign_String (Dest, Ada.Strings.Fixed.Insert (Dest, Pos, Src));
+      if Ind = 0 then
+         Assign_String (Dest, Insert (Dest, Pos, Src));
       else
-         Assign_String (Dest, Ada.Strings.Fixed.Insert (Dest, Pos, Src (Src'First .. Index - 1)));
+         Assign_String (Dest, Insert (Dest, Pos, Src.Slice (Src.First, Ind - 1)));
       end if;
    end Insert;
 
@@ -977,46 +995,46 @@ package body TP7.System is
    ------------
 
    function Length (S : String) return Integer is
-      Index : constant Natural := Ada.Strings.Fixed.Index (S, Null_TPString);
+      Ind : constant Natural := Index (S, Null_TPString);
    begin
-      if Index = 0 then
-         return S'Length;
+      if Ind = 0 then
+         return S.Length;
       else
-         return Index - 1;
+         return Ind - 1;
       end if;
    end Length;
 
    procedure ChDir (S : String) is
    begin
-      Ada.Directories.Set_Directory (To_String (S));
+      Ada.Directories.Set_Directory (To_UTF_8 (To_String (S)));
    exception
       when E : others =>
-         FSError (DirErr, Ada.Exceptions.Exception_Information (E));
+         FSError (DirErr, From_UTF_8 (Ada.Exceptions.Exception_Information (E)));
    end ChDir;
 
    procedure GetDir (D : Byte; S : out String) is
       pragma Unreferenced (D);
    begin
-      Assign_String (S, To_TPString (Ada.Directories.Current_Directory));
+      Assign_String (S, From_UTF_8 (Ada.Directories.Current_Directory));
    exception
       when E : others =>
-         FSError (DirErr, Ada.Exceptions.Exception_Information (E));
+         FSError (DirErr, From_UTF_8 (Ada.Exceptions.Exception_Information (E)));
    end GetDir;
 
    procedure MkDir (S : String) is
    begin
-      Ada.Directories.Create_Directory (To_String (S));
+      Ada.Directories.Create_Directory (To_UTF_8 (To_String (S)));
    exception
       when E : others =>
-         FSError (DirErr, Ada.Exceptions.Exception_Information (E));
+         FSError (DirErr, From_UTF_8 (Ada.Exceptions.Exception_Information (E)));
    end MkDir;
 
    procedure RmDir (S : String) is
    begin
-      Ada.Directories.Delete_Directory (To_String (S));
+      Ada.Directories.Delete_Directory (To_UTF_8 (To_String (S)));
    exception
       when E : others =>
-         FSError (DirErr, Ada.Exceptions.Exception_Information (E));
+         FSError (DirErr, From_UTF_8 (Ada.Exceptions.Exception_Information (E)));
    end RmDir;
 
    function CSeg return Word is
@@ -1139,7 +1157,7 @@ package body TP7.System is
 
    procedure FillChar (X : out String; Nombre : Word; Ch : Char) is
    begin
-      X (X'First .. X'First + Nombre - 1) := (others => Ch);
+      X := Nombre * Ch;
    end FillChar;
 
    procedure FillChar (X : out TTabByte; Nombre : Word; Val : Byte) is
@@ -1189,7 +1207,7 @@ package body TP7.System is
          end;
       end loop;
       if Debug then
-         Writeln ("Code de sortie = " + CodeSortie'Img);
+         Writeln ("Code de sortie = " + Image (CodeSortie));
       end if;
       raise TP7.Halt;
    end Halt;
@@ -1353,7 +1371,7 @@ package body TP7.System is
 
    function ParamStr (Indice : Word) return String is
    begin
-      return To_TPString (Ada.Command_Line.Argument (Positive (Indice)));
+      return From_UTF_8 (Ada.Command_Line.Argument (Positive (Indice)));
    end ParamStr;
 
    function Ptr (Seg, Dep : Word) return Pointer is
@@ -1404,7 +1422,7 @@ package body TP7.System is
 
    procedure RunError (ErreurCode : Word) is
    begin
-      Writeln ("Exécution de RunError : " + ErreurCode'Img);
+      Writeln ("Exécution de RunError : " + Image (ErreurCode));
       Halt (ErreurCode);
    end RunError;
 
@@ -1415,16 +1433,16 @@ package body TP7.System is
 
    function UpCase (Val : Char) return Char is
    begin
-      return Ada.Characters.Handling.To_Upper (Val);
+      return Ada.Wide_Wide_Characters.Handling.To_Upper (Val);
    end UpCase;
 
    function Pos (Substr, S : String) return Byte is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Substr, Null_TPString);
+      Ind : constant Natural := Index (Substr, Null_TPString);
    begin
-      if Index = 0 then
-         return Ada.Strings.Fixed.Index (S, Substr);
+      if Ind = 0 then
+         return Index (S, Substr);
       else
-         return Ada.Strings.Fixed.Index (S, Substr (Substr'First .. Index - 1));
+         return Index (S, Substr.Slice (Substr.First, Ind - 1));
       end if;
    end Pos;
 
@@ -1451,7 +1469,7 @@ package body TP7.System is
 
    procedure Val (S : String; V : out Longint; Erreur : out Integer) is
    begin
-      V      := Longint'Value (To_String (S));
+      V      := Value (To_String (S));
       Erreur := 0;
    exception
       when others =>

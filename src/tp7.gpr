@@ -15,7 +15,7 @@ project TP7 is
 
    package Compiler is
       for Default_Switches ("ada") use ("-gnatU", "-gnatVa", "-gnatw.eH.YD.N", "-g", "-gnato",
-                                        "-fstack-check", "-gnatf", "-gnatW8", "-gnateE");
+                                        "-fstack-check", "-gnatf", "-gnatW8", "-gnateE", "-gnat2022");
    end Compiler;
 
    package Binder is

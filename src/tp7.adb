@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (corps)               : tp7.adb
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 11.0a
--- DATE DE LA DERNIERE MISE A JOUR  : 05 mars 2026
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,15 +11,14 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.6a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
 with Ada.Exceptions;
-with Ada.Strings.Fixed;
 with Ada.Unchecked_Deallocation;
 with Ada.Characters.Conversions;
 with Gnoga.Gui.Window;
@@ -34,151 +33,117 @@ with Gnoga.Types.Key_Codes;
 package body TP7 is
 
    function To_TPString (Source : String) return TPString is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Source, Null_TPString);
+      Ind : constant Natural := Index (Source, Null_TPString);
    begin
-      if Index = 0 then
-         return Source & Ada.Characters.Latin_1.NUL;
+      if Ind = 0 then
+         return Source & Ada.Characters.Wide_Wide_Latin_1.NUL;
       else
          -- We keep the ending zero
-         return Source (Source'First .. Index);
+         return Source.Slice (Source.First, Ind);
       end if;
    end To_TPString;
 
    function To_TPString (Size : Byte; Source : String) return TPString is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Source, Null_TPString);
-      use Ada.Strings.Fixed;
+      Ind : constant Natural := Index (Source, Null_TPString);
    begin
-      if Index = 0 then
-         if Source'Length <= Size then
-            return Source & Ada.Characters.Latin_1.NUL & (Size - Source'Length) * ' ';
+      if Ind = 0 then
+         if Source.Length <= Size then
+            return Source & Ada.Characters.Wide_Wide_Latin_1.NUL & (Size - Source.Length) * ' ';
          else
-            return Source (Source'First .. Source'First + Size - 1) & Ada.Characters.Latin_1.NUL;
+            return Source.Slice (Source.First, Source.First + Size - 1) & Ada.Characters.Wide_Wide_Latin_1.NUL;
          end if;
       else
          -- We keep the ending zero
-         if Index < Size then
-            return Source (Source'First .. Index) & (Size - Index + Source'First) * ' ';
+         if Ind < Size then
+            return Source.Slice (Source.First, Ind) & (Size - Ind + Source.First) * ' ';
          else
-            return Source (Source'First .. Source'First + Size - 1) & Ada.Characters.Latin_1.NUL;
+            return Source.Slice (Source.First, Source.First + Size - 1) & Ada.Characters.Wide_Wide_Latin_1.NUL;
          end if;
       end if;
    end To_TPString;
 
    function To_String (Source : TPString) return String is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Source, Null_TPString);
+      Ind : constant Natural := Index (Source, Null_TPString);
    begin
-      if Index = 0 then
+      if Ind = 0 then
          return Source;
       else
-         return Source (Source'First .. Index - 1); -- Without ending zero
+         return Source.Slice (Source.First, Ind - 1); -- Without ending zero
       end if;
    end To_String;
 
    function "+" (C : Char) return String is
    begin
-      return (1 => C);
+      return From_Unicode(C);
    end "+";
 
    function "+" (Left : String; Right : String) return String is
-      IndexLeft  : constant Natural := Ada.Strings.Fixed.Index (Left, Null_TPString);
-      IndexRight : constant Natural := Ada.Strings.Fixed.Index (Right, Null_TPString);
+      IndexLeft  : constant Natural := Index (Left, Null_TPString);
+      IndexRight : constant Natural := Index (Right, Null_TPString);
    begin
       if IndexLeft = 0 then
          if IndexRight = 0 then
-            return Left & Right & Ada.Characters.Latin_1.NUL;
+            return Left & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
          else
             return Left & Right;
          end if;
       else
          if IndexRight = 0 then
-            return Left (Left'First .. IndexLeft - 1) & Right & Ada.Characters.Latin_1.NUL;
+            return Left.Slice (Left.First, IndexLeft - 1) & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
          else
-            return Left (Left'First .. IndexLeft - 1) & Right;
+            return Left.Slice (Left.First, IndexLeft - 1) & Right;
          end if;
       end if;
    end "+";
 
    function "+" (Left : Char; Right : String) return String is
-      IndexRight : constant Natural := Ada.Strings.Fixed.Index (Right, Null_TPString);
+      IndexRight : constant Natural := Index (Right, Null_TPString);
    begin
       if IndexRight = 0 then
-         return Left & Right & Ada.Characters.Latin_1.NUL;
+         return Left & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
       else
          return Left & Right;
       end if;
    end "+";
 
    function "+" (Left : String; Right : Char) return String is
-      IndexLeft : constant Natural := Ada.Strings.Fixed.Index (Left, Null_TPString);
+      IndexLeft : constant Natural := Index (Left, Null_TPString);
    begin
       if IndexLeft = 0 then
-         return Left & Right & Ada.Characters.Latin_1.NUL;
+         return Left & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
       else
-         return Left (Left'First .. IndexLeft - 1) & Right & Ada.Characters.Latin_1.NUL;
+         return Left.Slice (Left.First, IndexLeft - 1) & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
       end if;
    end "+";
 
    function "+" (Left : Char; Right : Char) return String is
    begin
-      return Left & Right & Ada.Characters.Latin_1.NUL;
+      return From_Unicode (Left) & Right & Ada.Characters.Wide_Wide_Latin_1.NUL;
    end "+";
 
    procedure Assign_String (Dest : out String; Source : String) is
-      Index : constant Natural := Ada.Strings.Fixed.Index (Source, Null_TPString);
    begin
-      if Index = 0 then
-         if Dest'Length > Source'Length then
-            Dest (Dest'First .. Dest'First + Source'Length - 1) := Source;
-            if Source'Length = 0 then
-               Dest (Dest'First) := Ada.Characters.Latin_1.NUL;
-            else
-               Dest (Dest'First + Source'Length) := Ada.Characters.Latin_1.NUL;
-            end if;
-         else
-            -- Source is truncated at dest'lenght and last is forced to zero
-            Dest             := Source (Source'First .. Source'First + Dest'Length - 1);
-            Dest (Dest'Last) := Ada.Characters.Latin_1.NUL;
-         end if;
-      else
-         if Dest'Length > Index - Source'First then
-            Dest (Dest'First .. Dest'First + Index - Source'First) :=
-              Source (Source'First .. Index);
-         else
-            -- Source is truncated at dest'lenght and last is forced to zero
-            Dest             := Source (Source'First .. Source'First + Dest'Length - 1);
-            Dest (Dest'Last) := Ada.Characters.Latin_1.NUL;
-         end if;
-      end if;
+      Dest := Source;
    end Assign_String;
 
    function Is_Equal (Left, Right : String) return Boolean is
-      IndexLeft  : constant Natural := Ada.Strings.Fixed.Index (Left, Null_TPString);
-      IndexRight : constant Natural := Ada.Strings.Fixed.Index (Right, Null_TPString);
+      IndexLeft  : constant Natural := Index (Left, Null_TPString);
+      IndexRight : constant Natural := Index (Right, Null_TPString);
    begin
       if IndexLeft = 0 then
          if IndexRight = 0 then
             return Left = Right;
          else
-            return Left = Right (Right'First .. IndexRight - 1);
+            return Left = Right.Slice (Right.First, IndexRight - 1);
          end if;
       else
          if IndexRight = 0 then
-            return Left (Left'First .. IndexLeft - 1) = Right;
+            return Left.Slice (Left.First, IndexLeft - 1) = Right;
          else
-            return Left (Left'First .. IndexLeft - 1) = Right (Right'First .. IndexRight - 1);
+            return Left.Slice (Left.First, IndexLeft - 1) = Right.Slice (Right.First, IndexRight - 1);
          end if;
       end if;
    end Is_Equal;
-
-   procedure Finalize (F : in out File) is
-   begin
-      GNAT.OS_Lib.Free (F.Name);
-   end Finalize;
-
-   procedure Finalize (F : in out Text) is
-   begin
-      GNAT.OS_Lib.Free (F.Name);
-   end Finalize;
 
    protected body Mutex is
       entry Seize when not Owned is
@@ -218,7 +183,7 @@ package body TP7 is
          Control.Over;
       when E : others =>
          -- Write to Stdout as CRT text view may not be readable
-         Ada.Text_IO.Put_Line (Ada.Exceptions.Exception_Information (E));
+         UXStrings.Text_IO.Put_Line (From_UTF_8 (Ada.Exceptions.Exception_Information (E)));
          Control.Over;
    end Principal;
 
@@ -247,9 +212,9 @@ package body TP7 is
       end loop;
    end Control;
 
-   IntKeyBuffer : String (1 .. 100);
-   IntKeyRead   : Positive := IntKeyBuffer'First;
-   IntKeyWrite  : Positive := IntKeyBuffer'First;
+   IntKeyBuffer : String := 100 * '@';
+   IntKeyRead   : Positive := IntKeyBuffer.First;
+   IntKeyWrite  : Positive := IntKeyBuffer.First;
 
    procedure Init_Key is
    begin
@@ -258,10 +223,10 @@ package body TP7 is
 
    procedure Write_Key (Ch : Char) is
    begin
-      IntKeyBuffer (IntKeyWrite) := Ch;
+      IntKeyBuffer.Replace_Unicode (IntKeyWrite ,Ch);
       IntKeyWrite                := IntKeyWrite + 1;
-      if IntKeyWrite > IntKeyBuffer'Last then
-         IntKeyWrite := IntKeyBuffer'First;
+      if IntKeyWrite > IntKeyBuffer.Last then
+         IntKeyWrite := IntKeyBuffer.First;
       end if;
    end Write_Key;
 
@@ -279,8 +244,8 @@ package body TP7 is
       end loop;
       Ch         := IntKeyBuffer (IntKeyRead);
       IntKeyRead := IntKeyRead + 1;
-      if IntKeyRead > IntKeyBuffer'Last then
-         IntKeyRead := IntKeyBuffer'First;
+      if IntKeyRead > IntKeyBuffer.Last then
+         IntKeyRead := IntKeyBuffer.First;
       end if;
       return Ch;
    end Read_Key;
@@ -314,13 +279,13 @@ package body TP7 is
       Keyboard_Event : in     Gnoga.Gui.Base.Keyboard_Event_Record)
    is
       pragma Unreferenced (Object);
-      Ch : constant Character := Ada.Characters.Conversions.To_Character (Keyboard_Event.Key_Char);
+      Ch : constant Unicode_Character := Ada.Characters.Conversions.To_Wide_Wide_Character (Keyboard_Event.Key_Char);
       use type Gnoga.Gui.Base.Keyboard_Message_Type;
    begin
 --        Gnoga.Log (Keyboard_Event.Key_Code'Img & ',' & Keyboard_Event.Key_Char'Img);
       -- ASCII char
-      if Ch not in Ada.Characters.Latin_1.NUL | Ada.Characters.Latin_1.CR |
-            Ada.Characters.Latin_1.ESC
+      if Ch not in Ada.Characters.Wide_Wide_Latin_1.NUL | Ada.Characters.Wide_Wide_Latin_1.CR |
+            Ada.Characters.Wide_Wide_Latin_1.ESC
       then
          -- Ctrl-C
 --           if Char'Pos (Ch) = Char'Pos ('C') - Char'Pos ('@') then
@@ -348,15 +313,15 @@ package body TP7 is
       if Keyboard_Event.Message = Gnoga.Gui.Base.Key_Down then
          case Keyboard_Event.Key_Code is
             when Gnoga.Types.Key_Codes.Key_BackSpace =>
-               Write_Key (Ada.Characters.Latin_1.BS);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.BS);
             when Gnoga.Types.Key_Codes.Key_Tab =>
-               Write_Key (Ada.Characters.Latin_1.HT);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.HT);
             when Gnoga.Types.Key_Codes.Key_Enter =>
-               Write_Key (Ada.Characters.Latin_1.CR);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.CR);
             when Gnoga.Types.Key_Codes.Key_Esc =>
-               Write_Key (Ada.Characters.Latin_1.ESC);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.ESC);
             when Gnoga.Types.Key_Codes.Key_F1 .. Gnoga.Types.Key_Codes.Key_F10 =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                -- Alt modifier
                if Keyboard_Event.Alt then
                   Write_Key
@@ -375,63 +340,63 @@ package body TP7 is
                     (Char'Val (Keyboard_Event.Key_Code - Gnoga.Types.Key_Codes.Key_F1 + 59));
                end if;
             when Gnoga.Types.Key_Codes.Key_Home =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key ('w');
                else
                   Write_Key ('G');
                end if;
             when Gnoga.Types.Key_Codes.Key_Left =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key ('s');
                else
                   Write_Key ('K');
                end if;
             when Gnoga.Types.Key_Codes.Key_Up =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key (Char'Val (141));
                else
                   Write_Key ('H');
                end if;
             when Gnoga.Types.Key_Codes.Key_Right =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key ('t');
                else
                   Write_Key ('M');
                end if;
             when Gnoga.Types.Key_Codes.Key_Down =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key (Char'Val (145));
                else
                   Write_Key ('P');
                end if;
             when Gnoga.Types.Key_Codes.Key_Page_Up =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key (Char'Val (132));
                else
                   Write_Key ('I');
                end if;
             when Gnoga.Types.Key_Codes.Key_Page_Down =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key ('v');
                else
                   Write_Key ('Q');
                end if;
             when Gnoga.Types.Key_Codes.Key_End =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key ('u');
                else
                   Write_Key ('O');
                end if;
             when Gnoga.Types.Key_Codes.Key_Delete =>
-               Write_Key (Ada.Characters.Latin_1.NUL);
+               Write_Key (Ada.Characters.Wide_Wide_Latin_1.NUL);
                if Keyboard_Event.Control then
                   Write_Key (Char'Val (147));
                else
@@ -464,7 +429,7 @@ package body TP7 is
 --           IntTag);
       N1_Mutex.Seize;
       IntCRTView.Insert (IntCursorLine, IntCursorColumn, Ada_String);
-      IntCursorColumn := IntCursorColumn + Ada_String'Length;
+      IntCursorColumn := IntCursorColumn + Ada_String.Length;
       if Update_Cursor_Position then
          IntCRTView.Navigate_To (IntCursorLine, IntCursorColumn);
       end if;
@@ -492,9 +457,9 @@ package body TP7 is
    end Put_Line;
 
    function Get_Line return String is
-      S        : String   := (1 .. 255 + 1 => '@'); -- Turbo Pascal string size
-      Last     : Positive := S'First;
-      Current  : Positive := S'First;
+      S        : String := 255 * '@';
+      Last     : Positive := S.First;
+      Current  : Positive := S.First;
       StartRow : Natural;
       EndRow   : Natural;
       Ch       : Char;
@@ -506,16 +471,16 @@ package body TP7 is
          Ch := Read_Key;
 --           Gnoga.Log (Ch'Img);
          case Ch is
-            when Ada.Characters.Latin_1.NUL =>
+            when Ada.Characters.Wide_Wide_Latin_1.NUL =>
                Ch := Read_Key;
 --                 Gnoga.Log (Ch'Img);
                case Ch is
                   when 'G' =>  -- Home
                      IntCRTView.Navigate_To (IntCursorLine, StartRow);
                      IntCursorColumn := StartRow;
-                     Current         := S'First;
+                     Current         := S.First;
                   when 'K' => -- Left
-                     if Current > S'First then
+                     if Current > S.First then
                         IntCRTView.Navigate_Left (1);
                         IntCursorColumn := IntCursorColumn - 1;
                         Current         := Current - 1;
@@ -537,42 +502,42 @@ package body TP7 is
                   when others =>
                      null;
                end case;
-            when Ada.Characters.Latin_1.BS => -- BackSpace
+            when Ada.Characters.Wide_Wide_Latin_1.BS => -- BackSpace
                IntCRTView.Navigate_To (IntCursorLine, IntCursorColumn);
-               if Current > S'First then
+               if Current > S.First then
                   Current := Current - 1;
                   Last    := Last - 1;
                   IntCRTView.Backspace;
                   EndRow          := EndRow - 1;
                   IntCursorColumn := IntCursorColumn - 1;
                   S               :=
-                    S (S'First .. Current - 1) & S (Current + 1 .. S'Last) &
-                    Ada.Characters.Latin_1.NUL;
+                    S.Slice (S.First, Current - 1) & S.Slice (Current + 1, S.Last) &
+                    Ada.Characters.Wide_Wide_Latin_1.NUL;
                end if;
-            when Ada.Characters.Latin_1.ESC => -- Escape
+            when Ada.Characters.Wide_Wide_Latin_1.ESC => -- Escape
                IntCRTView.Remove_In_Line (IntCursorLine, StartRow, EndRow);
                IntCursorColumn := StartRow;
                IntCRTView.Navigate_To (IntCursorLine, IntCursorColumn);
                EndRow  := StartRow;
-               Current := S'First;
-               Last    := S'First;
-            when Ada.Characters.Latin_1.CR => -- Carriage Return
+               Current := S.First;
+               Last    := S.First;
+            when Ada.Characters.Wide_Wide_Latin_1.CR => -- Carriage Return
                IntCRTView.Navigate_To (IntCursorLine, EndRow);
                IntCursorColumn := EndRow;
                New_Line;
                exit; -- Exit loop
             when others => -- Regular characters
-               if Current < S'Last then
-                  Put ((1 => Ch));
+               if Current < S.Last then
+                  Put (From_Unicode (Ch));
                   EndRow  := EndRow + 1;
-                  S       := S (S'First .. Current - 1) & Ch & S (Current .. S'Last - 1);
+                  S       := S.Slice (S.First, Current - 1) & Ch & S.Slice (Current, S.Last - 1);
                   Last    := Last + 1;
                   Current := Current + 1;
                end if;
          end case;
       end loop;
       N2_Mutex.Release;
-      S (Positive'Min (Last, S'Last)) := Ada.Characters.Latin_1.NUL;
+      S.Replace_Unicode (Positive'Min (Last, S.Last), Ada.Characters.Wide_Wide_Latin_1.NUL);
       return S;
    end Get_Line;
 
@@ -580,7 +545,7 @@ package body TP7 is
    begin
       N2_Mutex.Seize;
       loop
-         exit when Read_Key = Ada.Characters.Latin_1.CR;
+         exit when Read_Key = Ada.Characters.Wide_Wide_Latin_1.CR;
       end loop;
       New_Line;
       N2_Mutex.Release;

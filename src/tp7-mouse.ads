@@ -11,11 +11,11 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.1a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 1988-2015
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 -- Based on DOS mouse unit from Soft et Micro
 -- Translated on 26-Mar-2012 by (New) P2Ada v. 28-Oct-2009

@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 -- NOM DU CSU (spécification)       : tp7-dos.ads
 -- AUTEUR DU CSU                    : Pascal Pignard
--- VERSION DU CSU                   : 2.2a
--- DATE DE LA DERNIERE MISE A JOUR  : 12 mars 2012
+-- VERSION DU CSU                   : 20.0
+-- DATE DE LA DERNIERE MISE A JOUR  : Décembre 2026
 -- ROLE DU CSU                      : Unité d'émulation Turbo Pascal 7.0.
 --
 --
@@ -11,11 +11,11 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            :
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
--- COPYRIGHT                        : (c) Pascal Pignard 2002-2012
+-- COPYRIGHT                        : (c) Pascal Pignard 2002-2026
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 -- Based on:
 --*******************************************************
@@ -30,7 +30,6 @@
 
 --$D-,I-,S-,O+
 
-private with Ada.Strings.Unbounded;
 private with Ada.Containers.Vectors;
 
 package TP7.Dos is
@@ -65,11 +64,11 @@ package TP7.Dos is
 
    -- String types
 
-   subtype ComStr is String (1 .. 127 + 1);        -- Command line string
-   subtype PathStr is String (1 .. 79 + 1);        -- File pathname string
-   subtype DirStr is String (1 .. 67 + 1);         -- Drive and directory string
-   subtype NameStr is String (1 .. 8 + 1);         -- File name string
-   subtype ExtStr is String (1 .. 4 + 1);          -- File extension string
+   subtype ComStr is String;        -- Command line string
+   subtype PathStr is String;       -- File pathname string
+   subtype DirStr is String;        -- Drive and directory string
+   subtype NameStr is String;       -- File name string
+   subtype ExtStr is String;        -- File extension string
 
    -- Registers record used by Intr and MsDos
 
@@ -124,7 +123,7 @@ package TP7.Dos is
       Attr : Byte1;
       Time : Longint;
       Size : Longint;
-      Name : String (1 .. 12 + 1);
+      Name : String;
    end record;
 
    -- Date and time record used by PackTime and UnpackTime
@@ -336,8 +335,7 @@ package TP7.Dos is
    function DosExitCode return Word;
 
 private
-   package FileVector is new Ada.Containers.Vectors
-     (Positive, Ada.Strings.Unbounded.Unbounded_String, Ada.Strings.Unbounded."=");
+   package FileVector is new Ada.Containers.Vectors (Positive, String);
    type TFill is new FileVector.Vector with null record;
    --     for TFill'Size use 21*8;
 end TP7.Dos;

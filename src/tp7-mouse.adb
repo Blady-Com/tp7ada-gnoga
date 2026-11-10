@@ -11,17 +11,17 @@
 -- FONCTIONS LOCALES DU CSU         :
 --
 --
--- NOTES                            : Ada 2005, GNOGA 1.1a
+-- NOTES                            : Ada 2005, GNOGA 2.2
 --
 -- COPYRIGHT                        : (c) Pascal Pignard 1988-2016
 -- LICENCE                          : CeCILL V2 (http://www.cecill.info)
--- CONTACT                          : http://blady.chez.com
+-- CONTACT                          : https://blady.genesix.org
 -------------------------------------------------------------------------------
 
-with Ada.Strings.Fixed;
-with Ada.Strings.Maps;
+with Ada.Strings.Wide_Wide_Maps;
 with Gnoga.Gui.Base;
 with TP7.System;
+with UXStrings.Conversions;
 
 package body TP7.Mouse is
 
@@ -48,11 +48,12 @@ package body TP7.Mouse is
       nw_resize, s_resize, se_resize, sw_resize, w_resize, ew_resize, ns_resize, nesw_resize,
       nwse_resize, col_resize, row_resize, all_scroll, zoom_in, zoom_out);
    function To_String (Cursor : Cursor_Shapes) return String is
-      use Ada.Strings.Maps;
-      CM : constant Ada.Strings.Maps.Character_Mapping :=
+      function Image is new UXStrings.Conversions.Scalar_Image (Cursor_Shapes);
+      use Ada.Strings.Wide_Wide_Maps;
+      CM : constant Wide_Wide_Character_Mapping :=
         To_Mapping (To_Sequence (To_Set ('_')), To_Sequence (To_Set ('-')));
    begin
-      return Ada.Strings.Fixed.Translate (Cursor_Shapes'Image (Cursor), CM);
+      return Translate (Image (Cursor), CM);
    end To_String;
 
    ---------------
