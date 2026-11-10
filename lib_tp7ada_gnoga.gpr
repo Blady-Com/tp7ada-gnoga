@@ -12,7 +12,7 @@ library project Lib_TP7Ada_Gnoga is
    for Library_Kind use "static";
 
    package Compiler is
-      for Default_Switches ("ada") use ("-gnatU", "-gnatf", "-gnatVaep", "-gnatw.eDH.Y.N",
+      for Default_Switches ("ada") use ("-gnatU", "-gnatf", "-gnatW8", "-gnatVaep", "-gnatw.eDH.Y.NJ",
                                         "-fstack-check", "-g", "-gnato", "-gnata",
                                         "-gnateE", "-gnateF", "-gnat2022", "-Wall");
       for Local_Configuration_Pragmas use "pragma_debug.adc";

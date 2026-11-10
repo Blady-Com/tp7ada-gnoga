@@ -12,7 +12,7 @@ tp7ada:
 	$(BUILDER) -p -aP$(XAdaLibPath)/lib/gnat -aP$(XAdaLibPath)/share/gpr -P src/tp7.gpr
 
 .PHONY: examples
-examples:
+examples: tp7ada
 	cd examples && $(XAdaLibPath)/bin/zbmcompile -i -v Courbes_Mesg -G strings -X ignore courbes
 	cd examples && $(XAdaLibPath)/bin/zbmcompile -i -v Surfaces_Mesg -G strings -X ignore surfaces
 	cd examples && $(XAdaLibPath)/bin/zbmcompile -i -v Sudoku_Mesg -G strings -X ignore sudoku

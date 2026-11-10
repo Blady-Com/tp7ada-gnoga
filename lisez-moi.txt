@@ -129,15 +129,15 @@ renvoient un message d'avertissement si Debug est activé.
 
      III Mise en oeuvre des unités TP7Ada :
 
-     Au préalable, le compilateur GNAT (avec Ada 2005) et la bibliothèque Gnoga 1.6a
-doivent être installés, avec en plus la bibliothèque ZanyBlue pour les exemples,
+     Au préalable, le compilateur GNAT (avec Ada 2012) et la bibliothèque Gnoga 2.2
+doivent être installés, avec en plus la bibliothèque ZanyBlue 2.0 pour les exemples,
 voir par ailleurs sur Blady.
 
-	Les sources (UTF-8) de la bibliothèque version 11.0b sont :
+	Les sources (UTF-8) de la bibliothèque version 20.0 sont :
 	read-me.txt
 	lisez-moi.txt
 	makefile
-Répertoire examples :
+Dossier examples :
 	arty.adb
 	bgidemo.adb
 	courbes.adb
@@ -149,24 +149,24 @@ Répertoire examples :
 	sudoku.adb
 	surfaces.adb
 	examples.gpr
-Répertoire src :
+Dossier src :
 	tp7-crt.adb			10.2a
 	tp7-crt.ads			2.4a
-	tp7-dos.adb			2.2a
-	tp7-dos.ads			2.2a
+	tp7-dos.adb			20.0
+	tp7-dos.ads			20.0
 	tp7-graph-fontchr.adb	1.0a
-	tp7-graph.adb		11.0b
+	tp7-graph.adb		20.0
 	tp7-graph.ads		10.0a
-	tp7-mouse.adb		10.0a
+	tp7-mouse.adb		20.0
 	tp7-mouse.ads		10.1a
-	tp7-printer.adb		2.1a
+	tp7-printer.adb		20.0
 	tp7-printer.ads		2.1a
-	tp7-system.adb		2.3c
+	tp7-system.adb		20.0
 	tp7-system.ads		2.3a
 	tp7-test.adb		11.0b
 	tp7-test.ads		1.0a
-	tp7.adb				11.0a
-	tp7.ads				11.0a
+	tp7.adb				20.0
+	tp7.ads				20.0
 	tp7.gpr
 
      Tout d'abord créer un projet main avec le constructeur de Gnoga :
@@ -226,6 +226,7 @@ programmes graphiques sur Macintosh, Unix ou Windows.
 
      VII Historique :
 
+- 20.0  : Adaptation à GNOGA 2.2 avec UXStrings.
 - 11.0a : Suppression de la dépendance à ZanyBlue. Report de la dépendance à ZanyBlue dans les exemples.
           Corrections de compilation et d'exécution.
           Déplace l'environnement d'exécution de Gnoga dans le dossier examples.
@@ -292,5 +293,5 @@ programmes graphiques sur Macintosh, Unix ou Windows.
 
 Pascal Pignard,
 décembre 1988, juin 1994, octobre 2002, septembre-décembre 2011, janvier-novembre 2012,
-janvier 2014, juin 2014, septembre 2015, septembre 2016, janvier 2018, mars 2026.
-http://blady.chez.com
+janvier 2014, juin 2014, septembre 2015, septembre 2016, janvier 2018, mars 2026, décembre 2026.
+https://blady.genesix.org

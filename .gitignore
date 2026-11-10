@@ -9,3 +9,4 @@ LPT1.txt
 examples/*_mesg*.ad?
 alire/
 config/
+.clang-format

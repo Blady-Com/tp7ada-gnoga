@@ -1,5 +1,6 @@
 # TURBO PASCAL UNITS IN ADA
 
+[![Alire](https://img.shields.io/endpoint?url=https://alire.ada.dev/badges/tp7_gnoga.json)](https://alire.ada.dev/crates/tp7_gnoga.html)
 
 ## Introduction
 
@@ -17,7 +18,7 @@ In the package you will find some test examples.
 
 ## How to use this package
 
-   GNAT compiler (with Ada 2005) and Gnoga library must be installed before,
+   GNAT compiler (with Ada 2012) and Gnoga library must be installed before,
 with ZanyBlue library for the examples, see on Blady web site.
    Your Ada program translated from Turbo Pascal (P2Ada is recommended)
 must be referenced in main.adb source with TP7.Init subprogram.
@@ -61,7 +62,6 @@ see Licence_CeCILL_V2-en.txt.
 Pascal Pignard,
 
 December 1998, June 1994, October 2002, September-December 2011, January-November 2012,
-January 2014, June 2014, September 2015, September 2016, January 2018, March 2026.
+January 2014, June 2014, September 2015, September 2016, January 2018, March 2026, December 2026.
 
-http://blady.chez.com
-
+https://blady.genesix.org

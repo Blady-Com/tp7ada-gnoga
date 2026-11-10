@@ -1,6 +1,6 @@
 name = "tp7_gnoga"
 description = "Turbo Pascal 7 units in Ada"
-version = "11.0.0"
+version = "20.0.0"
 tags = ["tp7", "gnoga", "p2ada"]
 
 authors = ["Pascal Pignard"]
@@ -17,4 +17,5 @@ available."case(os)".MacOS."case(host-arch)".AARCH64 = false
 available."case(distribution)".ubuntu."case(host-arch)".AARCH64 = false
 
 [[depends-on]]
-gnoga = "^1.6"
+gnoga = "^2.2.3"
+uxstrings = ">=0.9.4"
