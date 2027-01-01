@@ -157,7 +157,7 @@ procedure Arty is
       --    Err: integer;
       StartX, StartY : Integer;
       Resolution     : ResolutionPreference;
-      s              : String (1 .. 255 + 1);
+      s              : String;
    begin
       Resolution := Lower;
       if ParamCount > 0 then

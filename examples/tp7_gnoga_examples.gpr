@@ -13,7 +13,7 @@ project TP7_Gnoga_Examples is
    end Builder;
 
    package Compiler is
-       for Default_Switches ("ada") use ("-gnatU", "-gnatVa", "-gnatwa", "-g", "-gnato", "-fstack-check", "-gnatf", "-gnatW8", "-gnateE");
+       for Default_Switches ("ada") use ("-gnatU", "-gnatVa", "-gnatwaJ", "-g", "-gnato", "-fstack-check", "-gnatf", "-gnatW8", "-gnateE", "-gnat2022");
    end Compiler;
 
    package Binder is

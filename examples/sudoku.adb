@@ -26,16 +26,17 @@ with Ada.Calendar;
 
 procedure Sudoku is
    subtype Integer is TPInteger;
+   subtype String is TP7.String;
 
    BackColor : constant := 0;
 
-   Menu : constant array (0 .. 4) of String (1 .. 6) :=
+   Menu : constant array (0 .. 4) of String :=
      (Format_SLVE, Format_CNCL, Format_SAVE, Format_LOAD, Format_QUIT);
 
    GraphMode, GraphDriver, I, TColor, WColor, AColor : Integer;
    Pause                                             : constant Word := 500;
 
-   type TMenu is array (Natural range <>) of String (1 .. 6);
+   type TMenu is array (Natural range <>) of String;
 
    procedure AffMenu (Nbr : Integer; MotClef : TMenu) is
    begin
@@ -75,21 +76,21 @@ procedure Sudoku is
          SetColor (WColor);
          loop
             Ch := ReadKey;
-            if Ch >= Character'Val (33) and Ch <= Character'Val (122) then
+            if Ch >= Char'Val (33) and Ch <= Char'Val (122) then
                Assign_String (Texte, Texte + Ch);
                OutText (+Ch);
             end if;
-            exit when Ch = Character'Val (13) or Ch = Character'Val (27);
+            exit when Ch = Char'Val (13) or Ch = Char'Val (27);
          end loop;
-         exit when Ch = Character'Val (13);
+         exit when Ch = Char'Val (13);
       end loop;
       ClearViewPort;
       SetViewPort (0, 0, GetMaxX, GetMaxY, ClipOn);
    end GetText;
 
    procedure Clear is
-      MenuC   : constant array (0 .. 1) of String (1 .. 6) := (Format_YES, Format_NO);
-      Ch      : Character;
+      MenuC   : constant array (0 .. 1) of String := (Format_YES, Format_NO);
+      Ch      : Char;
       Quitter : Boolean;
    begin
       SetViewPort (1, 16, GetMaxX - 1, GetMaxY - 11, ClipOn);
@@ -100,11 +101,11 @@ procedure Sudoku is
       loop
          if KeyPressed then
             Ch := UpCase (ReadKey);
-            if Ch = Format_YES (1) then
+            if Ch = Format_YES.Element (1) then
                AffText (Format_DONE);
                CloseGraph;
                Halt (1);
-            elsif Ch = Format_NO (1) then
+            elsif Ch = Format_NO.Element (1) then
                Quitter := True;
             else
                null;
@@ -320,7 +321,7 @@ procedure Sudoku is
       begin
          for Index1 in TGrille'Range (1) loop
             for Index2 in TGrille'Range (2) loop
-               Write (RetourneValeur (Index1, Index2)'Img);
+               Write (Image (RetourneValeur (Index1, Index2)));
             end loop;
             Writeln;
          end loop;
@@ -764,7 +765,7 @@ procedure Sudoku is
    end Efface;
 
    procedure Sauve is
-      Nom : String (1 .. 256);
+      Nom : String;
       F   : Text;
    begin
       GetText (Format_EFNA, Nom);
@@ -772,7 +773,7 @@ procedure Sudoku is
       Rewrite (F);
       for Lig in Grille.Indice loop
          for Col in Grille.Indice loop
-            Write (F, G (Lig, Col)'Img);
+            Write (F, Image (G (Lig, Col)));
          end loop;
          Writeln (F);
       end loop;
@@ -780,7 +781,7 @@ procedure Sudoku is
    end Sauve;
 
    procedure Charge is
-      Nom : String (1 .. 256);
+      Nom : String;
       F   : Text;
    begin
       GetText (Format_EFNA, Nom);
@@ -856,17 +857,17 @@ begin
    loop
       if KeyPressed then
          declare
-            ch : constant Character := UpCase (ReadKey);
+            ch : constant Char := UpCase (ReadKey);
          begin
-            if ch = Format_SLVE (1) then
+            if ch = Format_SLVE.Element (1) then
                Démarre;
-            elsif ch = Format_CNCL (1) then
+            elsif ch = Format_CNCL.Element (1) then
                Efface;
-            elsif ch = Format_SAVE (1) then
+            elsif ch = Format_SAVE.Element (1) then
                Sauve;
-            elsif ch = Format_LOAD (1) then
+            elsif ch = Format_LOAD.Element (1) then
                Charge;
-            elsif ch = Format_QUIT (1) then
+            elsif ch = Format_QUIT.Element (1) then
                Clear;
             else
                null;

@@ -274,7 +274,7 @@ begin
       loop
          car := ReadKey;
          car := UpCase (car);
-         exit when car = 'R' or car = Character'Val (27);
+         exit when car = 'R' or car = Char'Val (27);
       end loop;
       CloseGraph;
       exit when car /= 'R';

@@ -15,8 +15,8 @@ project-files = ["tp7_gnoga_examples.gpr"]
 executables = ["main"]
 
 [[depends-on]]
-tp7_gnoga = "^11"
-zblib = "1.4.0"
+tp7_gnoga = "^20.0.0"
+zblib = "^2.0.1"
 
 [[actions]]
 type = "post-fetch"
@@ -25,6 +25,7 @@ command = ["alr" , "install" , "zbmcompile=1.4.1"]
 [[actions]]
 type = "pre-build"
 command = ["sh" , "-c", "$HOME/.alire/bin/zbmcompile -i -v Courbes_Mesg -G strings -X ignore courbes"]
+
 [[actions]]
 type = "pre-build"
 command = ["sh" , "-c", "$HOME/.alire/bin/zbmcompile -i -v Surfaces_Mesg -G strings -X ignore surfaces"]

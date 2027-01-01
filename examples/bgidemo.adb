@@ -10,6 +10,7 @@ use  TP7, TP7.Crt, TP7.Graph, TP7.System;
 
 -- Pascal to Ada translation by Pascal Pignard September 2002
 procedure BGIDemo is
+   subtype String is TP7.String;
 
    --
    --  Borland Graphics Interface (BGI) demonstration
@@ -28,7 +29,7 @@ procedure BGIDemo is
    RepertoireBGI : constant String := "C:\TP\BGI";
 
    -- The ten fonts available
-   Fonts : constant array (0 .. Word (10)) of TPString (1 .. 17 + 1) :=
+   Fonts : constant array (0 .. Word (10)) of TPString :=
      (To_TPString (17, "DefaultFont"),
       To_TPString (17, "TriplexFont"),
       To_TPString (17, "SmallFont"),
@@ -42,7 +43,7 @@ procedure BGIDemo is
       To_TPString (17, "BoldFont"));
 
    -- The five predefined line styles supported
-   LineStyles : constant array (0 .. Word (4)) of TPString (1 .. 9 + 1) :=
+   LineStyles : constant array (0 .. Word (4)) of TPString :=
      (To_TPString (9, "SolidLn"),
       To_TPString (9, "DottedLn"),
       To_TPString (9, "CenterLn"),
@@ -50,7 +51,7 @@ procedure BGIDemo is
       To_TPString (9, "UserBitLn"));
 
    -- The twelve predefined fill styles supported
-   FillStyles : constant array (0 .. Word (11)) of TPString (1 .. 14 + 1) :=
+   FillStyles : constant array (0 .. Word (11)) of TPString :=
      (To_TPString (14, "EmptyFill"),
       To_TPString (14, "SolidFill"),
       To_TPString (14, "LineFill"),
@@ -65,18 +66,18 @@ procedure BGIDemo is
       To_TPString (14, "CloseDotFill"));
 
    -- The two text directions available
-   TextDirect : constant array (0 .. Word (1)) of TPString (1 .. 8 + 1) :=
+   TextDirect : constant array (0 .. Word (1)) of TPString :=
      (To_TPString (8, "HorizDir"),
       To_TPString (8, "VertDir"));
 
    -- The Horizontal text justifications available
-   HorizJust : constant array (0 .. Word (2)) of TPString (1 .. 10 + 1) :=
+   HorizJust : constant array (0 .. Word (2)) of TPString :=
      (To_TPString (10, "LeftText"),
       To_TPString (10, "CenterText"),
       To_TPString (10, "RightText"));
 
    -- The vertical text justifications available
-   VertJust : constant array (0 .. Word (2)) of TPString (1 .. 10 + 1) :=
+   VertJust : constant array (0 .. Word (2)) of TPString :=
      (To_TPString (10, "BottomText"),
       To_TPString (10, "CenterText"),
       To_TPString (10, "TopText"));
@@ -235,28 +236,28 @@ procedure BGIDemo is
    --        -- Converts an integer to a string for use with OutText, OutTextXY
    --          is
    --     begin
-   --        return To_TPString (L'Img);
+   --        return To_TPString (Image (L));
    --     end Int2Str; -- Int2Str
    --
    --     function Int2Str (L : Integer) return String
    --        -- Converts an integer to a string for use with OutText, OutTextXY
    --          is
    --     begin
-   --        return To_TPString (L'Img);
+   --        return To_TPString (Image (L));
    --     end Int2Str; -- Int2Str
    --
    --     function Int2Str (L : Word) return String
    --        -- Converts an integer to a string for use with OutText, OutTextXY
    --          is
    --     begin
-   --        return To_TPString (L'Img);
+   --        return To_TPString (Image (L));
    --     end Int2Str; -- Int2Str
 
    function Int2Str (L : Longint) return String
       -- Converts an integer to a string for use with OutText, OutTextXY
         is
    begin
-      return To_TPString (L'Img);
+      return To_TPString (Image (L));
    end Int2Str; -- Int2Str
 
    function RandColor return Word
@@ -415,8 +416,8 @@ procedure BGIDemo is
       FillInfo  : FillSettingsType;
       TextInfo  : TextSettingsType;
       Palette   : PaletteType;
-      DriverStr : TPString (1 .. 256);           -- Driver and mode strings
-      ModeStr   : TPString (1 .. 256);
+      DriverStr : TPString;           -- Driver and mode strings
+      ModeStr   : TPString;
       Y         : Integer;
 
       procedure WriteOut (S : String)
@@ -1810,7 +1811,7 @@ procedure BGIDemo is
 
          SetLineStyle (Style, 0, ThickWidth);
          Line (X, Y + 20, X, ViewInfo.Y2 - 40);
-         OutTextXY (X, ViewInfo.Y2 - 30, To_TPString (Word'Image (Style)));
+         OutTextXY (X, ViewInfo.Y2 - 30, To_TPString (Image (Style)));
          Inc (X, Step);
          null;
       end loop;

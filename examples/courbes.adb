@@ -25,10 +25,11 @@ with Courbes_Mesg.courbes_Strings; use Courbes_Mesg.courbes_Strings;
 
 procedure Courbes is
    subtype Integer is TPInteger;
+   subtype String is TP7.String;
 
    BackColor : constant := 0;
 
-   Menu : constant array (0 .. 4) of String (1 .. 6) :=
+   Menu : constant array (0 .. 4) of String :=
      (Format_DRAW, Format_VAL, Format_ZOOM, Format_HPGL, Format_QUIT);
 
    GraphMode, GraphDriver, VX1, VX2, VY1, VY2, WMaxX, WMaxY, I, TColor, WColor, AColor : Integer;
@@ -40,7 +41,7 @@ procedure Courbes is
    type TCourbe is record
       Nature      : TNature;
       Fonction    : TFonction;
-      Description : String (1 .. 40);
+      Description : String;
    end record;
 
    FuncPtr            : TFonction;
@@ -122,18 +123,18 @@ procedure Courbes is
    end Pol5;
 
    Fonctions : constant array (Positive range <>) of TCourbe :=
-     ((XY, YFX'Access, To_TPString (39, "y = sin(x)")),
-      (Param, Cart'Access, To_TPString (39, "x = cos (3t); y = sin(5t)")),
-      (Param, Cart2'Access, To_TPString (39, "x = t ln (t); y = ln (t) / t")),
-      (Param, Cart3'Access, To_TPString (39, "x = 3t-t^3; y = 2t^2-t^4")),
-      (Param, Cart4'Access, To_TPString (39, "x = 5*cos (t)^3; y = 5*sin (t)^3")),
-      (Polaire, Pol'Access, To_TPString (39, "r = cos (2t) / (1+2*sin (t))")),
-      (Polaire, Pol2'Access, To_TPString (39, "r = exp (t)")),
-      (Polaire, Pol3'Access, To_TPString (39, "r = cos (t/2)")),
-      (Polaire, Pol4'Access, To_TPString (39, "r = cos (3t)")),
-      (Polaire, Pol5'Access, To_TPString (39, "r = 1+cos (2t)")));
+     ((XY, YFX'Access, To_TPString ("y = sin(x)")),
+      (Param, Cart'Access, To_TPString ("x = cos (3t); y = sin(5t)")),
+      (Param, Cart2'Access, To_TPString ("x = t ln (t); y = ln (t) / t")),
+      (Param, Cart3'Access, To_TPString ("x = 3t-t^3; y = 2t^2-t^4")),
+      (Param, Cart4'Access, To_TPString ("x = 5*cos (t)^3; y = 5*sin (t)^3")),
+      (Polaire, Pol'Access, To_TPString ("r = cos (2t) / (1+2*sin (t))")),
+      (Polaire, Pol2'Access, To_TPString ("r = exp (t)")),
+      (Polaire, Pol3'Access, To_TPString ("r = cos (t/2)")),
+      (Polaire, Pol4'Access, To_TPString ("r = cos (3t)")),
+      (Polaire, Pol5'Access, To_TPString ("r = 1+cos (2t)")));
 
-   type TMenu is array (Natural range <>) of String (1 .. 6);
+   type TMenu is array (Natural range <>) of String;
 
    procedure AffMenu (Nbr : Integer; MotClef : TMenu) is
    begin
@@ -172,21 +173,21 @@ procedure Courbes is
          SetColor (AColor);
          loop
             Ch := ReadKey;
-            if Ch >= Character'Val (48) and Ch <= Character'Val (122) then
+            if Ch >= Char'Val (48) and Ch <= Char'Val (122) then
                Assign_String (Texte, Texte + Ch);
                OutText (+Ch);
             end if;
-            exit when Ch = Character'Val (13) or Ch = Character'Val (27);
+            exit when Ch = Char'Val (13) or Ch = Char'Val (27);
          end loop;
-         exit when Ch = Character'Val (13);
+         exit when Ch = Char'Val (13);
       end loop;
       SetTextJustify (CenterText, CenterText);
       SetViewPort (0, 0, GetMaxX, GetMaxY, ClipOn);
    end GetText;
 
    procedure Clear is
-      MenuC   : constant array (0 .. 1) of String (1 .. 6) := (Format_YES, Format_NO);
-      Ch      : Character;
+      MenuC   : constant array (0 .. 1) of String := (Format_YES, Format_NO);
+      Ch      : Char;
       Quitter : Boolean;
    begin
       SetViewPort (1, 16, GetMaxX - 1, GetMaxY - 11, ClipOn);
@@ -197,11 +198,11 @@ procedure Courbes is
       loop
          if KeyPressed then
             Ch := UpCase (ReadKey);
-            if Ch = Format_YES (1) then
+            if Ch = Format_YES.Element (1) then
                AffText (Format_DONE);
                CloseGraph;
                Halt (1);
-            elsif Ch = Format_NO (1) then
+            elsif Ch = Format_NO.Element (1) then
                Quitter := True;
             else
                null;
@@ -260,14 +261,14 @@ procedure Courbes is
    end RLineTo;
 
    procedure GetWindow (Comment : String) is
-      UpArrow        : constant Char := Character'Val (72);
-      LeftArrow      : constant Char := Character'Val (75);
-      RightArrow     : constant Char := Character'Val (77);
-      DownArrow      : constant Char := Character'Val (80);
-      CtrlLeftArrow  : constant Char := Character'Val (115);
-      CtrlRightArrow : constant Char := Character'Val (116);
-      PgUp           : constant Char := Character'Val (73);
-      PgDn           : constant Char := Character'Val (81);
+      UpArrow        : constant Char := Char'Val (72);
+      LeftArrow      : constant Char := Char'Val (75);
+      RightArrow     : constant Char := Char'Val (77);
+      DownArrow      : constant Char := Char'Val (80);
+      CtrlLeftArrow  : constant Char := Char'Val (115);
+      CtrlRightArrow : constant Char := Char'Val (116);
+      PgUp           : constant Char := Char'Val (73);
+      PgDn           : constant Char := Char'Val (81);
       Ch             : Char;
       RelX, RelY, N  : Integer;
       Good           : Boolean;
@@ -290,7 +291,7 @@ procedure Courbes is
             Circle (VX1, VY1, 3);
             loop
                Ch := ReadKey;
-               if Ch = Character'Val (0) then
+               if Ch = Char'Val (0) then
                   RelX := 0;
                   RelY := 0;
                   case ReadKey is
@@ -324,14 +325,14 @@ procedure Courbes is
                      Circle (VX1, VY1, 3);
                   end if;
                end if;
-               exit when Ch = Character'Val (13);
+               exit when Ch = Char'Val (13);
             end loop;
             VX2 := VX1;
             VY2 := VY1;
             AffText (Format_RSZW);
             loop
                Ch := ReadKey;
-               if Ch = Character'Val (0) then
+               if Ch = Char'Val (0) then
                   RelX := 0;
                   RelY := 0;
                   case ReadKey is
@@ -365,9 +366,9 @@ procedure Courbes is
                      Rectangle (VX1, VY1, VX2, VY2);
                   end if;
                end if;
-               exit when (Ch = Character'Val (13)) or (Ch = Character'Val (27));
+               exit when (Ch = Char'Val (13)) or (Ch = Char'Val (27));
             end loop;
-            Good := (VX1 /= VX2) and (VY1 /= VY2) and (Ch = Character'Val (13));
+            Good := (VX1 /= VX2) and (VY1 /= VY2) and (Ch = Char'Val (13));
             if not Good then
                SetColor (BackColor);
                Rectangle (VX1, VY1, VX2, VY2);
@@ -430,7 +431,7 @@ procedure Courbes is
    procedure Ouvrir is
       Ch               : Char;
       Choix            : Integer;
-      TStr             : String (1 .. 256);
+      TStr             : String;
       Axes             : Boolean;
       EchX, EchY, X, Y : Real;
 
@@ -471,7 +472,7 @@ procedure Courbes is
          loop
             Writeln (Format_AVCU);
             for ind in Fonctions'Range loop
-               Writeln (ind'Img + " : " + Fonctions (ind).Description);
+               Writeln (Image (ind) + " : " + Fonctions (ind).Description);
             end loop;
             Write (Format_CHOI);
             Readln (Choix);
@@ -507,9 +508,9 @@ procedure Courbes is
             Write (") : ");
             Readln (Ch);
             Ch := UpCase (Ch);
-            exit when (Ch = Format_YES (1)) or (Ch = Format_NO (1));
+            exit when (Ch = Format_YES.Element (1)) or (Ch = Format_NO.Element (1));
          end loop;
-         Axes := Ch = Format_YES (1);
+         Axes := Ch = Format_YES.Element (1);
          if Axes then
             loop
                Write (Format_XSCA);
@@ -556,7 +557,7 @@ procedure Courbes is
          Write (Format_NO);
          Write (") : ");
          Readln (Ch);
-         exit when UpCase (Ch) = Format_YES (1);
+         exit when UpCase (Ch) = Format_YES.Element (1);
       end loop;
       SetGraphMode (GraphMode);
       ShowMouse;
@@ -589,7 +590,7 @@ procedure Courbes is
 
    procedure Trace is
       FichPlot             : Text;
-      Name                 : String (1 .. 256);
+      Name                 : String;
       AX, BX, AY, BY, X, Y : Real;
    begin
       if not Ouvert then
@@ -609,16 +610,16 @@ procedure Courbes is
       Y  := 0.0;
       FuncPtr (X, Y, TMin);
       Write (FichPlot, "PA ");
-      Write (FichPlot, Round (AX * X + BX)'Img);
+      Write (FichPlot, Image (Round (AX * X + BX)));
       Write (FichPlot, +',');
-      Write (FichPlot, Round (AY * Y + BY)'Img);
+      Write (FichPlot, Image (Round (AY * Y + BY)));
       Writeln (FichPlot, "; PD;");
       for Ind in 1 .. Round ((TMax - TMin) / TPas) loop
          FuncPtr (X, Y, TMin + Real (Ind) * TPas);
          Write (FichPlot, "PA ");
-         Write (FichPlot, Round (AX * X + BX)'Img);
+         Write (FichPlot, Image (Round (AX * X + BX)));
          Write (FichPlot, +',');
-         Write (FichPlot, Round (AY * Y + BY)'Img);
+         Write (FichPlot, Image (Round (AY * Y + BY)));
          Writeln (FichPlot, "; PD;");
       end loop;
       Writeln (FichPlot, "PU; SP0;");
@@ -728,16 +729,16 @@ begin
    loop
       if KeyPressed then
          declare
-            ch : constant Character := UpCase (ReadKey);
+            ch : constant Char := UpCase (ReadKey);
          begin
-            if ch = Format_DRAW (1) then
+            if ch = Format_DRAW.Element (1) then
                Ouvrir;
                --  elsif Ch = Format_VAL(1) then Valeur;
-            elsif ch = Format_ZOOM (1) then
+            elsif ch = Format_ZOOM.Element (1) then
                Zoom;
-            elsif ch = Format_HPGL (1) then
+            elsif ch = Format_HPGL.Element (1) then
                Trace;
-            elsif ch = Format_QUIT (1) then
+            elsif ch = Format_QUIT.Element (1) then
                Clear;
             else
                null;

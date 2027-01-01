@@ -1,17 +1,20 @@
 with TP7, TP7.System, TP7.Crt, TP7.Dos, TP7.Printer, TP7.Graph;
 use  TP7, TP7.System, TP7.Crt, TP7.Dos, TP7.Printer, TP7.Graph;
 with Ada.Unchecked_Deallocation;
+with UXStrings;
+with UXStrings.Conversions;
 
 procedure Exemples_TP7 is
    -- Based on Turbo Pascal examples from online help
    -- Usage with args : lisez-moi.txt test.txt 1256 src test
 
    subtype Integer is TPInteger;
+   subtype String is TP7.String;
    subtype P2Ada_String is String;
 
    procedure ExDebug is
    begin
-      Writeln (Debug'Img);
+      Writeln (Image (Debug));
    end ExDebug;
    procedure ExAbs is
       r : Real;
@@ -19,7 +22,7 @@ procedure Exemples_TP7 is
    begin
       r := Abs1 (-2.3);
       i := Abs1 (-157);
-      Writeln (r'Img + i'Img);
+      Writeln (Image (r) + Image (i));
    end ExAbs; -- block
    procedure ExAddr is
       p : Pointer;
@@ -57,7 +60,7 @@ procedure Exemples_TP7 is
       r : Real;
    begin
       r := ArcTan (Pi);
-      Writeln (r'Img);
+      Writeln (Image (r));
    end ExArcTan; -- block
    procedure ExAssign is
       f : Text;
@@ -93,8 +96,8 @@ procedure Exemples_TP7 is
       Close (f);
    end ExAssignCrt; -- block
    procedure ExAssign_String is
-      f1 : String (1 .. 11); -- String[10]
-      f2 : String (1 .. 10); -- String[9]
+      f1 : String; -- String[10]
+      f2 : String; -- String[9]
    begin
       Assign_String (f1, "123456789");
       Writeln (f1);
@@ -102,7 +105,7 @@ procedure Exemples_TP7 is
       Writeln (f1);
       Assign_String (f2, f1);
       Writeln (f2);
-      Writeln (Is_Equal (f1, f2)'Img);
+      Writeln (Image (Is_Equal (f1, f2)));
       Assign_String (f1, "1234567890123456789");
       Writeln (f1);
       Assign_String (f1, To_TPString ("1234567890123456789"));
@@ -156,13 +159,13 @@ procedure Exemples_TP7 is
       Reset (DepuisF, 1);
       Assign (DansF, "copie-" + ParamStr (1));
       Rewrite (DansF, 1);
-      Writeln ("Copie de " + FileSize (DepuisF)'Img + " octets...");
+      Writeln ("Copie de " + Image (FileSize (DepuisF)) + " octets...");
       loop
          BlockRead (DepuisF, Tampon'Address, Tampon'Size / 8, NumLus);
          BlockWrite (DansF, Tampon'Address, NumLus, NumEcrits);
          exit when (NumLus = 0) or (NumEcrits /= NumLus);
       end loop;
-      Writeln (Boolean'Image (Eof (DepuisF)));
+      Writeln (Image (Eof (DepuisF)));
       Close (DepuisF);
       Close (DansF);
    end ExAssignBlockReadWrite; -- block
@@ -177,7 +180,7 @@ procedure Exemples_TP7 is
    end ExChdir; -- block
    procedure ExChr is
    begin
-      Writeln (Lst, Chr (12)'Img);
+      Writeln (Lst, UXStrings.From_Unicode (Chr (12)));
    end ExChr; -- block
    procedure ExCircle is
       GraphPilote, GraphMode : Integer := 0;
@@ -238,7 +241,7 @@ procedure Exemples_TP7 is
    begin
       Assign (f, "lisez-moi.txt");
       Reset (f, 1);
-      Writeln ("Taille de fichier = " + FileSize (f)'Img);
+      Writeln ("Taille de fichier = " + Image (FileSize (f)));
       Close (f);
    end ExClose; -- block
    procedure ExCloseGraph is
@@ -272,7 +275,7 @@ procedure Exemples_TP7 is
       Writeln ("ABC" + "DEF");
    end ExConcat; -- block
    procedure ExCopy is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Assign_String (s, "ABCDEF");
       Writeln (Copy (s, 2, 3));
@@ -281,16 +284,16 @@ procedure Exemples_TP7 is
       r : Real;
    begin
       r := Cos (Pi);
-      Writeln (r'Img);
+      Writeln (Image (r));
    end ExCos; -- block
    procedure ExCsegDsegSsegSptrOfsSeg is
       procedure WriteHexWord (w : Word) is
-         hexChars : P2Ada_String (1 .. 16);
+         hexChars : P2Ada_String;
       begin
          hexChars := "0123456789ABCDEF";
-         --  Write(hexChars(BSR(Hi(w), 4) + 1)'img + hexChars(BAnd(Hi(w),
-         --16#F#) + 1)'img + hexChars(BSR(Lo(w), 4) + 1)'img +
-         --hexChars(BAnd(Lo(w), 16#F#) + 1)'img);
+         --  Write(hexChars(BSR(Hi(w), 4) + 1)) + hexChars(BAnd(Hi(w),
+         --16#F#) + 1) + hexChars(BSR(Lo(w), 4) + 1) +
+         --hexChars(BAnd(Lo(w), 16#F#) + 1));
          Write
            (hexChars (w / 2 ** 12 + 1) +
             hexChars ((w / 2 ** 8) mod 2 ** 4 + 1) +
@@ -329,7 +332,7 @@ procedure Exemples_TP7 is
       Dec (LongintVar, 5);
       Dec (Ch);
       Dec (Ch, 32);
-      Writeln (IntVar'Img + LongintVar'Img + Ch);
+      Writeln (Image (IntVar) + Image (LongintVar) + Ch);
    end ExDec; -- block
    procedure ExDelayNoSoundSound is
    begin
@@ -338,7 +341,7 @@ procedure Exemples_TP7 is
       NoSound;
    end ExDelayNoSoundSound; -- block
    procedure ExDelete is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Assign_String (s, "Incorruptible Maximilien Robespierre");
       Delete (s, 15, 11);
@@ -388,14 +391,14 @@ procedure Exemples_TP7 is
    end ExDetectGraph; -- block
    procedure ExDiskFree is
    begin
-      Writeln (DiskFree (0)'Img + " octets disponibles.");
+      Writeln (Image (DiskFree (0)) + " octets disponibles.");
    end ExDiskFree; -- block
    procedure ExDiskSize is
    begin
-      Writeln ("Capacité totale : " + DiskSize (0)'Img + " octets.");
+      Writeln ("Capacité totale : " + Image (DiskSize (0)) + " octets.");
    end ExDiskSize; -- block
    procedure ExDisposeNew is
-      subtype Str41 is String (1 .. 41 + 1);
+      subtype Str41 is String;
       type PStr41 is access Str41;
       p : PStr41;
       procedure Dispose is new Ada.Unchecked_Deallocation (Str41, PStr41);
@@ -420,17 +423,17 @@ procedure Exemples_TP7 is
       SwapVectors;
       Writeln ("...Retour après exécution");
       if DosError /= 0 then
-         Writeln ("Erreur Dos No " + DosError'Img);
+         Writeln ("Erreur Dos No " + Image (DosError));
       else
          Writeln
-           ("Exécution complète. " + "Code de sortie du programme fils = " + DosExitCode'Img);
+           ("Exécution complète. " + "Code de sortie du programme fils = " + Image (DosExitCode));
       end if;
    end ExDosExitCodeExec; -- block
    procedure ExDosVersion is
       Ver : Word;
    begin
       Ver := DosVersion;
-      Writeln ("La version DOS utilisée est la " + Lo (Ver)'Img + '.' + Hi (Ver)'Img);
+      Writeln ("La version DOS utilisée est la " + Image (Lo (Ver)) + '.' + Image (Hi (Ver)));
    end ExDosVersion; -- block
    procedure ExDrawPoly is
       type P2Ada_Anonym_2 is array (1 .. 4) of PointType;
@@ -490,7 +493,7 @@ procedure Exemples_TP7 is
    end ExEofReadWrite; -- block
    procedure ExEoln is
    begin
-      Writeln (Boolean'Image (Eoln));
+      Writeln (Image (Eoln));
    end ExEoln; -- block
    procedure ExErase is
       f  : File;
@@ -529,12 +532,12 @@ procedure Exemples_TP7 is
    end ExExit; -- block
    procedure ExExp is
    begin
-      Writeln ("e = " + Exp (1.0)'Img);
+      Writeln ("e = " + Image (Exp (1.0)));
    end ExExp; -- block
    procedure ExFexpandFsearch is
       S : PathStr;
    begin
-      Assign_String (S, FSearch (To_TPString (PathStr'Length - 1, "gnat"), GetEnv ("PATH")));
+      Assign_String (S, FSearch (To_TPString ("gnat"), GetEnv ("PATH")));
       if Is_Equal (S, "") then
          Writeln ("Fichier gnat introuvable");
       else
@@ -549,18 +552,18 @@ procedure Exemples_TP7 is
       Reset (f, 1);
       Seek (f, FileSize (f));
       Taille := FilePos (f);
-      Writeln ("Taille du fichier en octets : " + Taille'Img + " / " + FileSize (f)'Img);
+      Writeln ("Taille du fichier en octets : " + Image (Taille) + " / " + Image (FileSize (f)));
       Close (f);
    end ExFileposFilesizeSeek; -- block
    procedure ExFillChar is
-      s : P2Ada_String (1 .. 20 + 1);
+      s : P2Ada_String;
       t : TTabByte (1 .. 10);
    begin
       FillChar (s, s'Size / 8, '@');
-      s (20 + 1) := Char'Val (0);
+      S.Replace_Unicode (20 + 1, Char'Val (0));
       Writeln (s);
       FillChar (t, t'Size / 8, 3);
-      Writeln (t (10)'Img);
+      Writeln (Image (Integer (t (10))));
    end ExFillChar; -- block
    procedure ExFillEllipse is
       R                      : constant := 30;
@@ -603,7 +606,7 @@ procedure Exemples_TP7 is
    procedure ExFindfirstFindnext is
       DirInfo : SearchRec;
    begin
-      FindFirst (To_TPString (PathStr'Length - 1, "*.txt"), Archive, DirInfo);
+      FindFirst (To_TPString ("*.txt"), Archive, DirInfo);
       while DosError = 0 loop
          Writeln (DirInfo.Name);
          FindNext (DirInfo);
@@ -652,13 +655,13 @@ procedure Exemples_TP7 is
       r : Real;
    begin
       r := Frac (123.456);
-      Write (r'Img);
+      Write (Image (r));
       r := Frac (-123.456);
-      Writeln (r'Img);
+      Writeln (Image (r));
    end ExFrac; -- block
    procedure ExFreememGetmemMaxavail is
       type AmiRec is record
-         Nom : P2Ada_String (1 .. 30);
+         Nom : P2Ada_String;
          Age : Byte;
       end record;
       p : Pointer;
@@ -762,7 +765,7 @@ procedure Exemples_TP7 is
       CloseGraph;
    end ExGetBkColor; -- block
    procedure ExGetcbreakSetcbreak is
-      type P2Ada_Anonym_4 is array (Boolean) of P2Ada_String (1 .. 7);
+      type P2Ada_Anonym_4 is array (Boolean) of P2Ada_String;
       OffOn : P2Ada_Anonym_4;
       cb    : Boolean;
    begin
@@ -800,7 +803,7 @@ procedure Exemples_TP7 is
       CloseGraph;
    end ExGetColor; -- block
    procedure ExGetDate is
-      type P2Ada_Anonym_5 is array (0 .. 6) of P2Ada_String (1 .. 8);
+      type P2Ada_Anonym_5 is array (0 .. 6) of P2Ada_String;
       jours       : P2Ada_Anonym_5;
       a, m, j, js : Word;
    begin
@@ -813,7 +816,7 @@ procedure Exemples_TP7 is
       jours (6) := "Samedi  ";
       GetDate (a, m, j, js);
       Writeln
-        ("Aujourd'hui nous sommes le " + jours (js) + ", " + a'Img + '/' + m'Img + '/' + j'Img);
+        ("Aujourd'hui nous sommes le " + jours (js) + ", " + Image (a) + '/' + Image (m) + '/' + Image (j));
    end ExGetDate; -- block
    procedure ExGetDefaultPalette is
       GraphPilote, GraphMode : Integer := 0;
@@ -855,7 +858,7 @@ procedure Exemples_TP7 is
       CloseGraph;
    end ExGetDefaultPalette; -- block
    procedure ExGetDir is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       GetDir (0, s);
       Writeln ("Répertoire courant : " + s);
@@ -882,7 +885,7 @@ procedure Exemples_TP7 is
          Assign_String (Commande, Concat ("-c ", Commande));
       end if;
       SwapVectors;
-      Exec (To_TPString (PathStr'Length - 1, GetEnv ("SHELL")), Commande);
+      Exec (To_TPString (GetEnv ("SHELL")), Commande);
       SwapVectors;
       if DosError /= 0 then
          Writeln ("Impossible d'exécuter SHELL");
@@ -896,9 +899,9 @@ procedure Exemples_TP7 is
       GetFAttr (f, attr);
       Writeln (ParamStr (1));
       if DosError /= 0 then
-         Writeln ("Code erreur DOS = " + DosError'Img);
+         Writeln ("Code erreur DOS = " + Image (DosError));
       else
-         Writeln ("Attribut = " + attr'Img);
+         Writeln ("Attribut = " + Image (Integer (attr)));
          if (attr and ReadOnly) /= 0 then
             Writeln ("Lecture seule");
          end if;
@@ -981,10 +984,10 @@ procedure Exemples_TP7 is
       ftime         : Longint;
       dt            : DateTime;
       function LeadingZero (w : Word) return P2Ada_String is
-         P2Ada_Result_LeadingZero : P2Ada_String (1 .. 255);
-         s                        : P2Ada_String (1 .. 255);
+         P2Ada_Result_LeadingZero : P2Ada_String;
+         s                        : P2Ada_String;
       begin
-         Assign_String (s, w'Img);
+         Assign_String (s, Image (w));
          if Length (s) = 1 then
             s := Concat (+'0', s);
          end if;
@@ -1283,9 +1286,9 @@ procedure Exemples_TP7 is
    procedure ExGetTime is
       h, m, s, hund : Word;
       function LeadingZero (w : Word) return P2Ada_String is
-         s : P2Ada_String (1 .. 255);
+         s : P2Ada_String;
       begin
-         Assign_String (s, w'Img);
+         Assign_String (s, Image (w));
          if Length (s) = 1 then
             s := Concat (+'0', s);
          end if;
@@ -1305,7 +1308,7 @@ procedure Exemples_TP7 is
          " et tout va bien.");
    end ExGetTime; -- block
    procedure ExGetVerifySetverify is
-      type P2Ada_Anonym_6 is array (Boolean) of P2Ada_String (1 .. 8);
+      type P2Ada_Anonym_6 is array (Boolean) of P2Ada_String;
       OffOn : P2Ada_Anonym_6;
       v     : Boolean;
    begin
@@ -1442,7 +1445,7 @@ procedure Exemples_TP7 is
       w : Word;
    begin
       w := Hi (16#1234#);
-      Writeln (w'Img);
+      Writeln (Image (w));
    end ExHi; -- block
    procedure ExHighVideo is
    begin
@@ -1462,7 +1465,7 @@ procedure Exemples_TP7 is
       Inc (LongintVar, 5);
       Inc (Ch);
       Inc (Ch, 32);
-      Writeln (IntVar'Img + LongintVar'Img + Ch);
+      Writeln (Image (IntVar) + Image (LongintVar) + Ch);
    end ExInc; -- block
    procedure ExInitGraph is
       GraphPilote : Integer;
@@ -1482,7 +1485,7 @@ procedure Exemples_TP7 is
       end if;
    end ExInitGraph; -- block
    procedure ExInsert is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Assign_String (s, "Incorruptible Robespierre");
       Insert ("Maximilien ", s, 15);
@@ -1524,14 +1527,14 @@ procedure Exemples_TP7 is
    begin
       TestPilote := InstallUserDriver ("TEST", TestDetect'Address);
       if GraphResult /= grOk then
-         Writeln ("Erreur d'intallation pour TestPilote" + TestPilote'Img);
+         Writeln ("Erreur d'intallation pour TestPilote" + Image (TestPilote));
          Halt (1);
       end if;
       GraphPilote := Detect;
       InitGraph (GraphPilote, GraphMode, "");
       CodeErreur := GraphResult;
       if CodeErreur /= grOk then
-         Writeln ("Erreur pendant l'initialisation : " + CodeErreur'Img);
+         Writeln ("Erreur pendant l'initialisation : " + Image (CodeErreur));
          Halt (1);
       end if;
       OutText ("Pilotes installables supportés.");
@@ -1568,12 +1571,12 @@ procedure Exemples_TP7 is
       r : Real;
    begin
       r := Int (123.456);
-      Write (r'Img);
+      Write (Image (r));
       r := Int (-123.456);
-      Writeln (r'Img);
+      Writeln (Image (r));
    end ExInt; -- block
    procedure ExIntr is
-      msg  : P2Ada_String (1 .. 255);
+      msg  : P2Ada_String;
       regs : Registers;
    begin
       Assign_String (msg, "Bonjour, monde!$");
@@ -1588,7 +1591,7 @@ procedure Exemples_TP7 is
       Assign (f, ParamStr (1));
       Reset (f, 1);
       if IOResult = 0 then
-         Writeln ("Taille du fichier en octets : " + FileSize (f)'Img);
+         Writeln ("Taille du fichier en octets : " + Image (FileSize (f)));
       else
          Write ("Fichier inexistant");
       end if;
@@ -1627,14 +1630,14 @@ procedure Exemples_TP7 is
    end ExKeyPressed; -- block
    procedure ExLenght is
       f : Text;
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Assign (f, "test.txt");
       Reset (f);
       Readln (f, s);
       Close (f);
       Writeln ('"' + s + '"');
-      Writeln ("longueur = " + Length (s)'Img);
+      Writeln ("longueur = " + Image (Length (s)));
    end ExLenght; -- block
    procedure ExLine is
       GraphPilote, GraphMode : Integer := 0;
@@ -1692,13 +1695,13 @@ procedure Exemples_TP7 is
       e : Real;
    begin
       e := Exp (1.0);
-      Writeln ("ln(e) = " + Ln (e)'Img);
+      Writeln ("ln(e) = " + Image (Ln (e)));
    end ExLn; -- block
    procedure ExLo is
       w : Word;
    begin
       w := Lo (16#1234#);
-      Writeln (w'Img);
+      Writeln (Image (w));
    end ExLo; -- block
    procedure ExLowVideo is
    begin
@@ -1720,8 +1723,8 @@ procedure Exemples_TP7 is
    end ExMarkRelease; -- block
    procedure ExMemavailMaxavail is
    begin
-      Writeln (MemAvail'Img + " Octets libres");
-      Writeln ("Le plus grand bloc : " + MaxAvail'Img + " octets");
+      Writeln (Image (MemAvail) + " Octets libres");
+      Writeln ("Le plus grand bloc : " + Image (MaxAvail) + " octets");
    end ExMemavailMaxavail; -- block
    procedure ExMkdir is
    begin
@@ -1769,7 +1772,7 @@ procedure Exemples_TP7 is
       CloseGraph;
    end ExMoveTo; -- block
    procedure ExMsdos is
-      msg  : P2Ada_String (1 .. 255);
+      msg  : P2Ada_String;
       regs : Registers;
    begin
       Assign_String (msg, "Bonjour, monde!$");
@@ -1803,8 +1806,8 @@ procedure Exemples_TP7 is
    procedure ExOrd is
       type Couleurs is (ROUGE, BLEU, VERT);
    begin
-      Writeln ("BLEU à une valeur ordinale de " + Couleurs'Pos (BLEU)'Img);
-      Writeln ("Le code ASCII de 'c' est " + Ord ('c')'Img + " décimal");
+      Writeln ("BLEU à une valeur ordinale de " + Image (Couleurs'Pos (BLEU)));
+      Writeln ("Le code ASCII de 'c' est " + Image (Ord ('c')) + " décimal");
    end ExOrd; -- block
    procedure ExOutText is
       GraphPilote, GraphMode : Integer := 0;
@@ -1845,7 +1848,7 @@ procedure Exemples_TP7 is
       if ParamCount < 1 then
          Writeln ("Aucun paramètre sur la ligne de commande");
       else
-         Writeln (ParamCount'Img + " paramètre(s)");
+         Writeln (Image (ParamCount) + " paramètre(s)");
       end if;
    end ExParamCount; -- block
    procedure ExParamStr is
@@ -1857,7 +1860,7 @@ procedure Exemples_TP7 is
    end ExParamStr; -- block
    procedure ExPi is
    begin
-      Writeln ("Pi = " + Pi'Img);
+      Writeln ("Pi = " + Image (Pi));
    end ExPi; -- block
    procedure ExPieSlice is
       Rayon                  : constant := 30;
@@ -1874,26 +1877,27 @@ procedure Exemples_TP7 is
       CloseGraph;
    end ExPieSlice; -- block
    procedure ExPos is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Assign_String (s, "   123.5");
       while Pos (+' ', s) > 0 loop
-         s (Pos (+' ', s))    := '0';
+         S.Replace_Unicode (Pos (+' ', s), '0');
       end loop;
       Writeln (s);
    end ExPos; -- block
    procedure ExPredSucc is
       type Couleurs is (ROUGE, BLEU, VERT);
+      function Image is new UXStrings.Conversions.Scalar_Image (Couleurs);
    begin
-      Writeln ("Le prédécesseur de 5 est " + Pred (5)'Img);
-      Writeln ("Le successeur de 10 est " + Succ (10)'Img);
+      Writeln ("Le prédécesseur de 5 est " + Image (Pred (5)));
+      Writeln ("Le successeur de 10 est " + Image (Succ (10)));
       Writeln
         ("Dans le type Couleurs, " +
-         Couleurs'Succ (BLEU)'Img +
+         Image (Couleurs'Succ (BLEU)) +
          " est " +
          "le successeur de BLEU.");
       Writeln
-        ("Dans le type Couleurs, " + Couleurs'Pred (BLEU)'Img + " est le prédécesseur de BLEU.");
+        ("Dans le type Couleurs, " + Image (Couleurs'Pred (BLEU)) + " est le prédécesseur de BLEU.");
       Writeln ("Le prédécesseur de A est " + Pred ('A'));
       Writeln ("Le successeur de A est " + Succ ('A'));
    end ExPredSucc; -- block
@@ -1942,7 +1946,7 @@ procedure Exemples_TP7 is
       Ch := ReadKey;
       NormVideo;
       Writeln;
-      Writeln (Real'Image (Random));
+      Writeln (Image (Random));
    end ExRandomRandomize; -- block
    procedure ExReadKey is
       Ch : Char;
@@ -1951,13 +1955,13 @@ procedure Exemples_TP7 is
       Ch := ReadKey;
       if Ch = Chr (0) then
          Ch := ReadKey;
-         Writeln ("Touche spéciale " + Ord (Ch)'Img);
+         Writeln ("Touche spéciale " + Image (Ord (Ch)));
       else
-         Writeln ("Touche de code ASCII " + Ord (Ch)'Img);
+         Writeln ("Touche de code ASCII " + Image (Ord (Ch)));
       end if;
    end ExReadKey; -- block
    procedure ExReadlnWriteln is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Write ("Saisissez une ligne de texte : ");
       Readln (s);
@@ -2117,10 +2121,10 @@ procedure Exemples_TP7 is
    end ExRmdir; -- block
    procedure ExRound is
    begin
-      Writeln (Real'Image (1.4) + " arrondi : " + Round (1.4)'Img);
-      Writeln (Real'Image (1.5) + " arrond  : " + Round (1.5)'Img);
-      Writeln (Real'Image (-1.4) + " arrondi : " + Round (-1.4)'Img);
-      Writeln (Real'Image (-1.5) + " arrondi : " + Round (-1.5)'Img);
+      Writeln (Image (1.4) + " arrondi : " + Image (Round (1.4)));
+      Writeln (Image (1.5) + " arrond  : " + Image (Round (1.5)));
+      Writeln (Image (-1.4) + " arrondi : " + Image (Round (-1.4)));
+      Writeln (Image (-1.5) + " arrondi : " + Image (Round (-1.5)));
    end ExRound; -- block
    procedure ExRunError is
    begin
@@ -2160,7 +2164,7 @@ procedure Exemples_TP7 is
             Readln (f);
          end if;
          Read (f, j);
-         Writeln (j'Img);
+         Writeln (Image (j));
       end loop;
       Close (f);
    end ExSeekeofSeekeoln; -- block
@@ -2630,35 +2634,35 @@ procedure Exemples_TP7 is
       r : Real;
    begin
       r := Sin (Pi);
-      Writeln (r'Img);
+      Writeln (Image (r));
    end ExSin; -- block
    procedure ExSizeof is
       type Contact is record
-         Nom : P2Ada_String (1 .. 30);
-         Tel : P2Ada_String (1 .. 14);
+         Nom : P2Ada_String;
+         Tel : P2Ada_String;
       end record;
       a : Char;
       b : Real;
       p : Pointer;
    begin
-      Writeln (Integer'Image (Integer'Size / 8));
-      Writeln (Integer'Image (a'Size / 8));
-      Writeln (Integer'Image (b'Size / 8));
-      Writeln (Integer'Image (p'Size / 8));
-      Writeln (Integer'Image (Contact'Size / 8));
+      Writeln (Image (Integer'Size / 8));
+      Writeln (Image (a'Size / 8));
+      Writeln (Image (b'Size / 8));
+      Writeln (Image (p'Size / 8));
+      Writeln (Image (Contact'Size / 8));
       GetMem (p, Contact'Size / 8);
    end ExSizeof; -- block
    procedure ExSqrSqrt is
    begin
-      Writeln ("Le carré de 5 est " + Sqr (5.0)'Img);
-      Writeln ("La racine carrée de 2 est " + Sqrt (2.0)'Img);
+      Writeln ("Le carré de 5 est " + Image (Sqr (5.0)));
+      Writeln ("La racine carrée de 2 est " + Image (Sqrt (2.0)));
    end ExSqrSqrt; -- block
    procedure ExStr is
       function IntEnStr (i : Longint) return P2Ada_String is
-         P2Ada_Result_IntEnStr : P2Ada_String (1 .. 255);
-         s                     : P2Ada_String (1 .. 11);
+         P2Ada_Result_IntEnStr : P2Ada_String;
+         s                     : P2Ada_String;
       begin
-         Assign_String (s, i'Img);
+         Assign_String (s, Image (i));
          Assign_String (P2Ada_Result_IntEnStr, s);
          return P2Ada_Result_IntEnStr;
       end IntEnStr; -- block
@@ -2669,7 +2673,7 @@ procedure Exemples_TP7 is
       x : Word;
    begin
       x := Swap (16#1234#);
-      Writeln (x'Img);
+      Writeln (Image (x));
    end ExSwap; -- block
    procedure ExTextHeight is
       GraphPilote, GraphMode : Integer := 0;
@@ -2704,7 +2708,7 @@ procedure Exemples_TP7 is
       GraphPilote, GraphMode : Integer := 0;
       Colonne                : Integer;
       Taille                 : Integer;
-      Titre                  : P2Ada_String (1 .. 255);
+      Titre                  : P2Ada_String;
    begin
       GraphPilote := Detect;
       InitGraph (GraphPilote, GraphMode, "");
@@ -2726,10 +2730,10 @@ procedure Exemples_TP7 is
    end ExTextWidth; -- block
    procedure ExTrunc is
    begin
-      Writeln (Real'Image (1.4) + " devient " + Trunc (1.4)'Img);
-      Writeln (Real'Image (1.5) + " devient " + Trunc (1.5)'Img);
-      Writeln (Real'Image (-1.4) + " devient " + Trunc (-1.4)'Img);
-      Writeln (Real'Image (-1.5) + " devient " + Trunc (-1.5)'Img);
+      Writeln (Image (1.4) + " devient " + Image (Trunc (1.4)));
+      Writeln (Image (1.5) + " devient " + Image (Trunc (1.5)));
+      Writeln (Image (-1.4) + " devient " + Image (Trunc (-1.4)));
+      Writeln (Image (-1.5) + " devient " + Image (Trunc (-1.5)));
    end ExTrunc; -- block
    procedure ExTruncate is
       --  package P2Ada_File_Of_INTEGER is new Ada.Direct_IO (INTEGER);
@@ -2739,13 +2743,13 @@ procedure Exemples_TP7 is
       Assign (f, "test.txt");
       Rewrite (f);
       for i in 1 .. 6 loop
-         Write (f, i'Img);
+         Write (f, Image (i));
       end loop;
       Write ("Fichier avant qu'il soit tronqué :");
       Reset (f);
       while not Eof (f) loop
          Read (f, i);
-         Writeln (i'Img);
+         Writeln (Image (i));
       end loop;
       Reset (f);
       for i in 1 .. 3 loop
@@ -2756,17 +2760,17 @@ procedure Exemples_TP7 is
       Reset (f);
       while not Eof (f) loop
          Read (f, i);
-         Writeln (i'Img);
+         Writeln (Image (i));
       end loop;
       Close (f);
    end ExTruncate; -- block
    procedure ExUpCase is
-      s : P2Ada_String (1 .. 255);
+      s : P2Ada_String;
    begin
       Write ("Entrez une chaîne: ");
       Readln (s);
       for i in 1 .. Length (s) loop
-         s (i) := UpCase (s (i));
+         S.Replace_Unicode (i,  UpCase (s (i)));
       end loop;
       Writeln ("La voila en majuscule : " + s);
    end ExUpCase; -- block
@@ -2775,14 +2779,14 @@ procedure Exemples_TP7 is
    begin
       Val (ParamStr (3), i, Erreur);
       if Erreur /= 0 then
-         Writeln ("Erreur à la position: " + Erreur'Img);
+         Writeln ("Erreur à la position: " + Image (Erreur));
       else
-         Writeln ("Valeur = " + i'Img);
+         Writeln ("Valeur = " + Image (i));
       end if;
    end ExVal; -- block
    procedure ExWherexWherey is
    begin
-      Writeln ("Le curseur se trouvait en (" + WhereX'Img + ',' + WhereY'Img + ')');
+      Writeln ("Le curseur se trouvait en (" + Image (WhereX) + ',' + Image (WhereY) + ')');
    end ExWherexWherey; -- block
    procedure ExWindow is
       x, y : Byte;

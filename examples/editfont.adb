@@ -22,13 +22,17 @@
 with TP7.System, TP7.Graph, TP7.Crt;
 use TP7, TP7.System, TP7.Graph, TP7.Crt;
 
+with UXStrings.Conversions;
+
 procedure EditFont is
 
    MaxBuff : constant := 30_000;
 
+   subtype String is TP7.String;
+
    type Tampon is array (0 .. MaxBuff) of Byte1;
    --     type BuffPtr is access Tampon;
-   subtype Char03 is String (1 .. 4); --array (0 .. 3) of Char;
+   subtype Char03 is String; --array (0 .. 3) of Char;
    --  procedure Dispose is new Ada.Unchecked_Deallocation(Tampon, BuffPtr);
    type Partie2 is record
       -- Font description : chars until <CR><LF><EOF>
@@ -39,7 +43,7 @@ procedure EditFont is
       -- Font driver minor version : byte
       -- ID3 : word -> 16#0100#
       -- Zeros : padding until end of the header
-      Description : String (1 .. 256);
+      Description : String;
       DebPart3    : Integer;
       Nom         : Char03;
       DataSize    : Integer;
@@ -66,7 +70,7 @@ procedure EditFont is
    type AdrCar is array (Chr (0) .. Chr (255)) of Integer;
    type TailleCar is array (Chr (0) .. Chr (255)) of Byte;
    type CodeFont is record
-      NomFont      : String (1 .. 256);
+      NomFont      : String;
       Part2Ptr     : Partie2;
       Part3Ptr     : Partie3;
       AdrCarPtr    : AdrCar;
@@ -96,9 +100,9 @@ procedure EditFont is
    DebHeap : Pointer;
 
    function Hexa (X : Integer) return String is
-      Result_Hexa             : String (1 .. 256);
+      Result_Hexa             : String;
       P2Ada_no_keyword_Digits : constant array (0 .. 15) of Char := "0123456789abcdef";
-      Chn                     : String (1 .. 256);
+      Chn                     : String;
 
    begin
       Assign_String (Chn, +'$');
@@ -243,7 +247,7 @@ procedure EditFont is
          begin
             Ind := 0;
             while P2Ada_Var_4.BuffFont (Ind) /= 16#1a# loop
-               Font.Part2Ptr.Description (Ind + 1) := Chr (Byte (Font.BuffFont (Ind)));
+               Font.Part2Ptr.Description.Replace_Unicode (Ind + 1, Chr (Byte (Font.BuffFont (Ind))));
                Ind                                 := Ind + 1;
             end loop;
             Ind := Ind + 1;
@@ -251,8 +255,8 @@ procedure EditFont is
             Font.Part2Ptr.DebPart3 :=
               Byte (Font.BuffFont (Ind)) + Byte (Font.BuffFont (Ind + 1)) * 256;
             Ind := Ind + 2;
-            for Index in Char03'Range loop
-               Font.Part2Ptr.Nom (Index) := Chr (Byte (Font.BuffFont (Ind + Index - 1)));
+            for Index in Font.Part2Ptr.Nom.First..Font.Part2Ptr.Nom.Last loop
+               Font.Part2Ptr.Nom.Replace_Unicode (Index, Chr (Byte (Font.BuffFont (Ind + Index - 1))));
             end loop;
             Ind                    := Ind + 4;
             Font.Part2Ptr.DataSize :=
@@ -356,15 +360,15 @@ procedure EditFont is
          end; -- [P2Ada]: end of WITH
          Writeln ("Description : " + Font.Part2Ptr.Description);
          Writeln ("Nom : " + Font.Part2Ptr.Nom);
-         Writeln ("Taille : " + Font.Part2Ptr.DataSize'Img);
-         Writeln ("Major version : " + Font.Part2Ptr.Major'Img);
-         Writeln ("Minor version : " + Font.Part2Ptr.Minor'Img);
-         Writeln ("Nb car : " + Font.Part3Ptr.NbrCar'Img);
+         Writeln ("Taille : " + Image (Font.Part2Ptr.DataSize));
+         Writeln ("Major version : " + Image (Font.Part2Ptr.Major));
+         Writeln ("Minor version : " + Image (Font.Part2Ptr.Minor));
+         Writeln ("Nb car : " + Image (Font.Part3Ptr.NbrCar));
          Writeln ("Premier car : " + Font.Part3Ptr.FirstCar);
-         Writeln ("Décalage : " + Font.Part3Ptr.ShiftDef'Img);
-         Writeln ("Hauteur majuscule : " + Font.Part3Ptr.HauteurMaj'Img);
-         Writeln ("Décalage origine : " + Font.Part3Ptr.OffsetOrigine'Img);
-         Writeln ("Taille jambage : " + Font.Part3Ptr.TailleJambage'Img);
+         Writeln ("Décalage : " + Image (Font.Part3Ptr.ShiftDef));
+         Writeln ("Hauteur majuscule : " + Image (Font.Part3Ptr.HauteurMaj));
+         Writeln ("Décalage origine : " + Image (Font.Part3Ptr.OffsetOrigine));
+         Writeln ("Taille jambage : " + Image (Font.Part3Ptr.TailleJambage));
 
       end AnalyseFont;
 
@@ -377,7 +381,7 @@ procedure EditFont is
    procedure AffichCar (Car : Char) is
       Cmd                    : CmdPtr;
       Xmin, Xmax, Ymin, Ymax : Integer;
-      Chaine                 : String (1 .. 256);
+      Chaine                 : String;
 
    begin
       ZMoveTo (-64, -64);
@@ -418,9 +422,9 @@ procedure EditFont is
          end; -- [P2Ada]: end of WITH
          Cmd := Cmd.CmdSui;
       end loop;
-      Assign_String (Chaine, Xmin'Img);
+      Assign_String (Chaine, Image (Xmin));
       OutTextXY (0, 0, Chaine);
-      Assign_String (Chaine, Xmax'Img);
+      Assign_String (Chaine, Image (Xmax));
       OutTextXY (50, 0, Chaine);
       -- [P2Ada]: WITH instruction
       declare
@@ -428,15 +432,15 @@ procedure EditFont is
       begin
          Assign_String
            (Chaine,
-            P2Ada_Var_8.TailleCarPtr (Chr (Ord (Car) - Ord (P2Ada_Var_8.Part3Ptr.FirstCar)))'Img);
+            Image (P2Ada_Var_8.TailleCarPtr (Chr (Ord (Car) - Ord (P2Ada_Var_8.Part3Ptr.FirstCar)))));
       end; -- [P2Ada]: end of WITH
 
       OutTextXY (100, 0, Chaine);
-      Assign_String (Chaine, Ymin'Img);
+      Assign_String (Chaine, Image (Ymin));
       OutTextXY (0, 10, Chaine);
-      Assign_String (Chaine, Ymax'Img);
+      Assign_String (Chaine, Image (Ymax));
       OutTextXY (50, 10, Chaine);
-      Assign_String (Chaine, Ord (Car)'Img);
+      Assign_String (Chaine, Image (Ord (Car)));
       OutTextXY (0, 20, Chaine);
    end AffichCar;
 
@@ -550,13 +554,13 @@ procedure EditFont is
       end AffInv;
 
       procedure AffPos is
-         ChX, ChY : String (1 .. 256);
+         ChX, ChY : String;
       begin
          SetViewPort (0, 15, 100, 30, True);
          ClearViewPort;
          --        Str(PX-100,3,ChX); Str(100-PY,3,ChY);
-         Assign_String (ChX, Integer'Image (PX - 100));
-         Assign_String (ChY, Integer'Image (100 - PY));
+         Assign_String (ChX, Image (PX - 100));
+         Assign_String (ChY, Image (100 - PY));
          OutTextXY (0, 0, ChX + ' ' + ChY);
          SetViewPort (0, 0, GetMaxX, GetMaxY, True);
       end AffPos;
@@ -721,7 +725,7 @@ procedure EditFont is
       FinCopyright, CmdInd : Integer;
 
       procedure MetPart1 is
-         Copyright : String (1 .. 100);
+         Copyright : String;
       begin
          -- [P2Ada]: WITH instruction
          declare
@@ -733,7 +737,7 @@ procedure EditFont is
                Assign_String (Copyright, "aha");
             end if;
             --PP          Move(Copyright(1),P2Ada_Var_12.BuffFont(4),(Copyright'length));
-            FinCopyright                             := 4 + (Copyright'Length);
+            FinCopyright                             := 4 + (Copyright.Length);
             P2Ada_Var_12.BuffFont (FinCopyright)     := 16#00#;
             P2Ada_Var_12.BuffFont (FinCopyright + 1) := 16#1a#;
             --PP
@@ -921,12 +925,12 @@ procedure EditFont is
 
    procedure CodeAda (Font : CodeFont) is
       function BlankCtrlChar (S : String) return String is
-         R : String (1 .. Length (S));
+         R : String;
       begin
          Assign_String (R, S);
-         for Ind in R'Range loop
+         for Ind in R.First..R.last loop
             if Ord (R (Ind)) < 32 then
-               R (Ind) := ' ';
+               R.Replace_Unicode (Ind, ' ');
             end if;
          end loop;
          return R;
@@ -942,11 +946,11 @@ procedure EditFont is
          "  Description    => new String'(""" + BlankCtrlChar (Font.Part2Ptr.Description) +
          """),");
       Writeln (f, "  Name           => """ + Font.Part2Ptr.Nom + """,");
-      Writeln (f, "  MajorVersion   => " + Font.Part2Ptr.Major'Img + ",");
-      Writeln (f, "  MinorVersion   => " + Font.Part2Ptr.Minor'Img + ",");
-      Writeln (f, "  AscenderLine   => " + Font.Part3Ptr.HauteurMaj'Img + ",");
-      Writeln (f, "  OffsetBaseLine => " + Font.Part3Ptr.OffsetOrigine'Img + ",");
-      Writeln (f, "  DescenderLine  => " + Font.Part3Ptr.TailleJambage'Img + ",");
+      Writeln (f, "  MajorVersion   => " + Image (Font.Part2Ptr.Major) + ",");
+      Writeln (f, "  MinorVersion   => " + Image (Font.Part2Ptr.Minor) + ",");
+      Writeln (f, "  AscenderLine   => " + Image (Font.Part3Ptr.HauteurMaj) + ",");
+      Writeln (f, "  OffsetBaseLine => " + Image (Font.Part3Ptr.OffsetOrigine) + ",");
+      Writeln (f, "  DescenderLine  => " + Image (Font.Part3Ptr.TailleJambage) + ",");
       if Font.Part3Ptr.NbrCar = 0 then
          Writeln (f, " CharWidths     => null,");
       else
@@ -954,7 +958,7 @@ procedure EditFont is
          for Ind in
            Font.Part3Ptr.FirstCar .. Chr (Ord (Font.Part3Ptr.FirstCar) + Font.Part3Ptr.NbrCar - 1)
          loop
-            Write (f, Ord (Ind)'Img + " => " + Font.TailleCarPtr (Ind)'Img);
+            Write (f, Image (Ord (Ind)) + " => " + Image (Font.TailleCarPtr (Ind)));
             if Ind /= Chr (Ord (Font.Part3Ptr.FirstCar) + Font.Part3Ptr.NbrCar - 1) then
                if Ord (Ind) mod 10 = 0 then
                   Writeln (f, ", ");
@@ -974,22 +978,23 @@ procedure EditFont is
          loop
             declare
                cmd : CmdPtr := DebFont (Ind);
+               function Image is new UXStrings.Conversions.Scalar_Image (Commande);
             begin
                if cmd = null then
-                  Write (f, Ord (Ind)'Img + " => null");
+                  Write (f, Image (Ord (Ind)) + " => null");
                else
-                  Write (f, Ord (Ind)'Img + " => new TabDescCmd'(");
+                  Write (f, Image (Ord (Ind)) + " => new TabDescCmd'(");
                   if cmd.CmdSui = null then
                      Write
                        (f,
-                        "1 => (" + Commande'Image (cmd.CmdType) + ", " + cmd.X'Img + ", " +
-                        cmd.Y'Img + "))");
+                        "1 => (" + Image (cmd.CmdType) + ", " + Image (cmd.X) + ", " +
+                        Image (cmd.Y) + "))");
                   else
                      while cmd /= null loop
                         Write
                           (f,
-                           "(" + Commande'Image (cmd.CmdType) + ", " + cmd.X'Img + ", " +
-                           cmd.Y'Img + ")");
+                           "(" + Image (cmd.CmdType) + ", " + Image (cmd.X) + ", " +
+                           Image (cmd.Y) + ")");
                         cmd := cmd.CmdSui;
                         if cmd /= null then
                            Write (f, ", ");
