@@ -1,6 +1,6 @@
 name = "tp7_gnoga_examples"
 description = "Examples for Turbo Pascal 7 units in Ada"
-version = "11.0.0"
+version = "20.0.0"
 tags = ["tp7", "gnoga", "p2ada"]
 
 authors = ["Pascal Pignard"]
